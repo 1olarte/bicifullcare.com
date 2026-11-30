@@ -2,6 +2,20 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
+<!-- ND:START switch (UAE National Day 2026 edition: on/off by date) -->
+<script>
+(function(){
+  /* Edition window. To end it early set enabled:false. Preview any time with ?nd=on  (or ?nd=off). */
+  var ND = { enabled: true, from: '2026-11-01', to: '2026-12-07' };
+  var q = location.search.match(/[?&]nd=(on|off)/);
+  var t = new Date(), p = function(n){ return ('0' + n).slice(-2); };
+  var iso = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+  var on = q ? q[1] === 'on' : (ND.enabled && iso >= ND.from && iso <= ND.to);
+  if (on) document.documentElement.classList.add('nd-on');
+  window.ND_ACTIVE = on;
+})();
+</script>
+<!-- ND:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mobile Bike Service in Abu Dhabi | Bicifull Care</title>
 <meta name="description" content="Professional home bike service in Abu Dhabi. Road, mountain and e-bike maintenance, suspension, brakes and drivetrain, from 85 AED. We come to you.">
@@ -308,6 +322,99 @@
   .avail-note{display:flex;gap:10px;align-items:flex-start;margin:24px 0 0;padding:12px 14px;border:1px solid rgba(245,185,66,.4);background:rgba(245,185,66,.08);border-radius:4px;font-size:13.5px;line-height:1.5;color:#f5d98a;}
   .hint-line{font-size:12.5px;color:#f5d98a;margin-top:6px;}
 </style>
+<!-- ND:START styles -->
+<style>
+  /* UAE National Day 2026 edition. Remove this whole block to remove the styling. */
+  .nd-chip, .nd-hero-banner, .nd-showcase, .nd-foot { display: none; }
+  html.nd-on {
+    --nd-green: #00732F; --nd-green-lt: #35c978; --nd-red: #FF0000;
+    --nd-flag: linear-gradient(90deg, #FF0000 0 12%, transparent 12%), linear-gradient(180deg, #00732F 0 33.4%, #FFFFFF 33.4% 66.7%, #000000 66.7% 100%);
+  }
+  .nd-flag { display: block; width: 24px; height: 16px; flex: 0 0 auto; border-radius: 1px; box-shadow: 0 0 0 .5px rgba(255,255,255,.25); }
+
+  /* thin flag strip across the very top */
+  html.nd-on body::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 95; pointer-events: none;
+    background: var(--nd-flag); box-shadow: 0 1px 0 rgba(255,255,255,.14);
+    transform-origin: left; animation: ndStrip .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes ndStrip { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes ndFade  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* header chip */
+  html.nd-on .nd-chip {
+    display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 4px; padding: 4px 9px 4px 6px;
+    border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: rgba(0,0,0,.4);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    font: 600 11.5px/1 'Jost', sans-serif; letter-spacing: .04em; color: #fff;
+  }
+  html.nd-on .nd-chip .nd-flag { width: 18px; height: 12px; }
+
+  /* hero banner */
+  html.nd-on .nd-hero-banner {
+    display: block; position: relative; overflow: hidden; max-width: 470px; margin: 0 0 18px; padding: 13px 14px 14px 18px;
+    background: rgba(8,8,8,.64); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 4px; animation: ndFade .9s .35s ease both;
+  }
+  html.nd-on .nd-hero-banner::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 5px; background: var(--nd-red); }
+  html.nd-on .nd-hero-banner::after  { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--nd-flag); }
+  .nd-hero-title { font: 700 12.5px/1.5 'Inter', sans-serif; letter-spacing: .1em; color: #fff; }
+  .nd-hero-sub   { font: 400 13.5px/1.5 'Inter', sans-serif; color: rgba(255,255,255,.86); margin-top: 4px; }
+  .nd-hero-proud { display: flex; align-items: center; gap: 8px; margin-top: 9px; font: 600 11px/1.3 'Inter', sans-serif; letter-spacing: .14em; color: var(--nd-green-lt); }
+
+  /* showcase section with Abu Dhabi skyline */
+  html.nd-on .nd-showcase {
+    display: block; position: relative; overflow: hidden; padding: 66px 0 160px;
+    background:
+      radial-gradient(120% 80% at 0% 100%, rgba(0,115,47,.34), transparent 60%),
+      radial-gradient(90% 70% at 100% 0%, rgba(255,0,0,.13), transparent 60%),
+      linear-gradient(180deg, #0b0b0b 0%, #0b140f 62%, #0b0b0b 100%);
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  html.nd-on .nd-showcase::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 5px; background: linear-gradient(180deg, #FF0000, rgba(255,0,0,.12)); }
+  .nd-inner { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  .nd-sky { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 150px; z-index: 1; pointer-events: none; }
+  .nd-eyebrow { display: flex; align-items: center; gap: 10px; font: 600 12px/1.3 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--nd-green-lt); }
+  .nd-showcase h2 { font-family: 'Jost', sans-serif; font-size: 36px; font-weight: 600; color: #fff; letter-spacing: -.01em; line-height: 1.1; margin: 14px 0 24px; }
+  html.nd-on .nd-offer {
+    position: relative; max-width: 520px; padding: 26px 22px 22px;
+    background: rgba(14,14,14,.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
+    transition: opacity .6s ease, transform .6s ease, border-color .3s ease;
+  }
+  html.nd-on .nd-offer::before { content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 4px; border-radius: 6px 6px 0 0; background: var(--nd-flag); }
+  html.nd-on .nd-offer:hover { border-color: rgba(53,201,121,.55); }
+  .nd-offer-kicker { font: 700 12px/1.3 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+  .nd-offer-text   { margin: 10px 0 0; font-size: 15.5px; line-height: 1.65; color: #e9e7e3; }
+  .nd-offer-detail { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--nd-green-lt); }
+  .nd-offer-meta   { margin-top: 12px; font-size: 12.5px; color: #a9a79f; }
+  .nd-offer .btn   { margin-top: 18px; text-decoration: none; }
+
+  /* footer detail */
+  html.nd-on footer { position: relative; }
+  html.nd-on footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 4px; background: var(--nd-flag); }
+  html.nd-on .nd-foot { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 12px; color: var(--nd-green-lt); }
+
+  /* primary CTA buttons: subtle tricolour underline (brand red stays) */
+  html.nd-on .btn-primary:not(:disabled), html.nd-on .cta-whatsapp, html.nd-on .drawer-cta a {
+    background-image: linear-gradient(90deg, #00732F 0 33.4%, #FFFFFF 33.4% 66.7%, #000000 66.7% 100%);
+    background-size: 100% 3px; background-repeat: no-repeat; background-position: 0 100%;
+  }
+
+  /* Arabic: no letter-spacing (breaks joined letters) */
+  body.lang-ar .nd-hero-title, body.lang-ar .nd-hero-proud, body.lang-ar .nd-eyebrow, body.lang-ar .nd-offer-kicker, body.lang-ar .nd-chip { letter-spacing: 0; }
+  body.lang-ar .nd-hero-title, body.lang-ar .nd-hero-sub, body.lang-ar .nd-hero-proud, body.lang-ar .nd-eyebrow, body.lang-ar .nd-offer-kicker, body.lang-ar .nd-offer-text, body.lang-ar .nd-offer-meta, body.lang-ar .nd-foot { font-family: 'Tajawal', sans-serif; }
+  body.lang-ar .nd-showcase h2 { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+  @media (min-width: 720px) {
+    .nd-hero-title { font-size: 14px; } .nd-showcase h2 { font-size: 48px; } .nd-sky { height: 220px; }
+    html.nd-on .nd-showcase { padding: 84px 0 200px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.nd-on body::before, html.nd-on .nd-hero-banner { animation: none; }
+  }
+</style>
+<!-- ND:END -->
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -327,10 +434,16 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 </head>
 <body id="body">
+<!-- ND:START sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="nd-flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#000"/><rect x="7.5" width="22.5" height="6.67" fill="#00732F"/><rect x="7.5" y="6.67" width="22.5" height="6.66" fill="#fff"/><rect width="7.5" height="20" fill="#FF0000"/></symbol></svg>
+<!-- ND:END -->
 
 <div class="topbar" id="topbar">
   <div class="brand">
     <img class="brand-logo" src="images/logo.png" alt="Bicifull Care">
+<!-- ND:START chip -->
+<span class="nd-chip" title="UAE National Day: 55th Eid Al Etihad"><svg class="nd-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><use href="#nd-flag"/></svg><b>55</b></span>
+<!-- ND:END -->
   </div>
   <div class="top-controls">
     <div class="lang-toggle">
@@ -381,6 +494,13 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   <div class="hero-media"><img src="images/hero.jpg" alt="Bicifull Care bike service in Abu Dhabi"></div>
   <div class="hero-scrim"></div>
   <div class="hero-content">
+<!-- ND:START hero-banner -->
+<div class="nd-hero-banner" role="note">
+  <div class="nd-hero-title"><span class="lang-block" data-lang="en">55 YEARS OF UNITY. ONE NATION. ONE SPIRIT.</span><span class="lang-block" data-lang="ar" hidden>55 عاماً من الاتحاد. وطن واحد. روح واحدة.</span></div>
+  <div class="nd-hero-sub"><span class="lang-block" data-lang="en">Celebrating the 55th UAE Eid Al Etihad.</span><span class="lang-block" data-lang="ar" hidden>نحتفل بعيد الاتحاد الـ55 لدولة الإمارات.</span></div>
+  <div class="nd-hero-proud"><svg class="nd-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><use href="#nd-flag"/></svg><span class="lang-block" data-lang="en">PROUD TO BE PART OF THE UAE.</span><span class="lang-block" data-lang="ar" hidden>فخورون بأننا جزء من الإمارات.</span></div>
+</div>
+<!-- ND:END -->
     <span class="hero-eyebrow lang-block" data-lang="en">Bicifull Care · Abu Dhabi</span>
     <span class="hero-eyebrow lang-block" data-lang="ar" hidden>بايسيفول كير · أبوظبي</span>
     <div class="lang-block" data-lang="en">
@@ -406,7 +526,41 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   </div>
 </section>
 
-<div class="wrap">
+
+<!-- ND:START showcase -->
+<section class="nd-showcase reveal" id="national-day" aria-labelledby="nd-title">
+  <svg class="nd-sky" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="ndSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient></defs>
+    <g fill="url(#ndSkyG)">
+      <rect x="0" y="128" width="64" height="42"/><rect x="70" y="112" width="18" height="58"/>
+      <path d="M96 170V72L120 52V170Z"/><path d="M124 170V58L150 28V170Z"/><path d="M154 170V66L178 44V170Z"/><path d="M182 170V78L204 60V170Z"/><path d="M208 170V92L226 76V170Z"/>
+      <rect x="94" y="142" width="138" height="28"/><rect x="244" y="104" width="44" height="66"/><rect x="292" y="124" width="30" height="46"/>
+      <path d="M338 170H360L394 44L370 38Z"/>
+      <path d="M432 170V82L443 60L454 82V170Z"/><path d="M462 170V100L470 84L478 100V170Z"/>
+      <rect x="528" y="146" width="284" height="24"/>
+      <path d="M622 146V124A50 50 0 0 1 722 124V146Z"/><rect x="671" y="52" width="2" height="24"/>
+      <path d="M556 146V136A22 22 0 0 1 600 136V146Z"/><path d="M744 146V136A22 22 0 0 1 788 136V146Z"/>
+      <path d="M604 146V140A14 14 0 0 1 632 140V146Z"/><path d="M712 146V140A14 14 0 0 1 740 140V146Z"/>
+      <rect x="534" y="62" width="6" height="108"/><path d="M533 62H541L537 46Z"/><rect x="592" y="84" width="5" height="86"/><path d="M591 84H598L594.5 70Z"/>
+      <rect x="747" y="84" width="5" height="86"/><path d="M746 84H753L749.5 70Z"/><rect x="800" y="62" width="6" height="108"/><path d="M799 62H807L803 46Z"/>
+      <path d="M900 170V70L920 14L940 70V170Z"/><path d="M980 170V84Q1012 60 1044 84V170Z"/>
+      <rect x="1060" y="112" width="30" height="58"/><rect x="1096" y="92" width="24" height="78"/><rect x="1126" y="118" width="40" height="52"/><rect x="1170" y="132" width="30" height="38"/>
+    </g>
+    <rect x="0" y="168" width="1200" height="2" fill="#fff" fill-opacity=".1"/>
+  </svg>
+  <div class="nd-inner">
+    <div class="nd-eyebrow"><svg class="nd-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><use href="#nd-flag"/></svg><span class="lang-block" data-lang="en">UAE Eid Al Etihad · 2 December 2026</span><span class="lang-block" data-lang="ar" hidden>عيد الاتحاد · 2 ديسمبر 2026</span></div>
+    <h2 id="nd-title"><span class="lang-block" data-lang="en">Celebrate. Ride. Repeat.</span><span class="lang-block" data-lang="ar" hidden>احتفل. انطلق. كرّر.</span></h2>
+    <div class="nd-offer">
+      <div class="nd-offer-kicker"><span class="lang-block" data-lang="en">UAE National Day Special</span><span class="lang-block" data-lang="ar" hidden>عرض اليوم الوطني الإماراتي</span></div>
+      <p class="nd-offer-text"><span class="lang-block" data-lang="en">Enjoy a special offer on your next bicycle service with BICIFULL CARE.</span><span class="lang-block" data-lang="ar" hidden>استمتع بعرض خاص على خدمة دراجتك القادمة مع بايسيفول كير.</span></p>
+      <p class="nd-offer-detail" id="nd-offer-detail" hidden></p>
+      <div class="nd-offer-meta"><span class="lang-block" data-lang="en">Abu Dhabi · Limited-time offer</span><span class="lang-block" data-lang="ar" hidden>أبوظبي · عرض لفترة محدودة</span></div>
+      <a class="btn btn-primary" id="nd-cta" href="https://wa.me/971527951828?text=Hi%20Bicifull%20Care%2C%20I%27d%20like%20to%20claim%20the%20UAE%20National%20Day%20special%20offer." target="_blank" rel="noopener"><span class="lang-block" data-lang="en">Claim the offer</span><span class="lang-block" data-lang="ar" hidden>احصل على العرض</span></a>
+    </div>
+  </div>
+</section>
+<!-- ND:END --><div class="wrap">
 
   <div class="avail-note" id="avail-note" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:0 0 auto;margin-top:1px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
@@ -744,7 +898,10 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     </div>
     <p class="lang-block" data-lang="en">Home service across Abu Dhabi. <span class="signature">Ride safe. Ride happy.</span></p>
     <p class="lang-block" data-lang="ar" hidden>خدمة منزلية في جميع أنحاء أبوظبي. <span class="signature">اركب بأمان، اركب بسعادة.</span></p>
-  </footer>
+  
+<!-- ND:START footer -->
+<p class="nd-foot"><svg class="nd-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><use href="#nd-flag"/></svg><span class="lang-block" data-lang="en">Proud to be part of the UAE · 55th Eid Al Etihad · 2 December 2026</span><span class="lang-block" data-lang="ar" hidden>فخورون بأننا جزء من الإمارات · عيد الاتحاد الـ55 · 2 ديسمبر 2026</span></p>
+<!-- ND:END --></footer>
 
 </div>
 
@@ -1112,5 +1269,26 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   setLang('en');
 </script>
 
-</body>
+
+<!-- ND:START script -->
+<script>
+/* UAE National Day 2026: language-aware offer link. */
+/* >>> DISCOUNT: define it here when ready. Leave both empty for the generic offer text. <<<
+   Example: { en: '15% off any Level 2 service', ar: 'خصم 15٪ على أي خدمة من المستوى الثاني' } */
+const ND_OFFER_DETAIL = { en: '', ar: '' };
+function ndRender(){
+  if(!window.ND_ACTIVE) return;
+  const L = currentLang, extra = ND_OFFER_DETAIL[L] || '';
+  const det = document.getElementById('nd-offer-detail'), cta = document.getElementById('nd-cta');
+  if(det){ det.textContent = extra; det.hidden = !extra; }
+  if(cta){
+    const base = L === 'ar' ? 'مرحباً بايسيفول كير، أرغب في الاستفادة من عرض اليوم الوطني الإماراتي.' : "Hi Bicifull Care, I'd like to claim the UAE National Day special offer.";
+    cta.href = waLink(L, base + (extra ? ' (' + extra + ')' : ''));
+  }
+}
+const _ndSetLang = setLang;
+window.setLang = function(l){ _ndSetLang(l); ndRender(); };
+ndRender();
+</script>
+<!-- ND:END --></body>
 </html>

@@ -1038,7 +1038,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 
 
   /* ---------- Availability: fully booked periods (edit or add ranges here) ---------- */
-  const BOOKED_RANGES = [ { from: '2026-12-06', to: '2026-12-11' } ];
+  const BOOKED_RANGES = [ { from: '2026-12-06', to: '2026-12-14' } ];
   function localISO(d){ const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
   function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
   function activeBooked(){ const t = localISO(new Date()); return BOOKED_RANGES.filter(r => r.to >= t); }

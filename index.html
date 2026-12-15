@@ -443,6 +443,92 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<style>
+/* FEAT:START to-top */
+.to-top{position:fixed;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.88);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background .2s ease,border-color .2s ease;}
+.to-top.show{opacity:1;transform:none;pointer-events:auto;}
+.to-top:hover{background:var(--red);border-color:var(--red);}
+/* FEAT:END to-top */
+</style>
+
+<style>
+/* FEAT:START home-css */
+.hero{height:auto;min-height:100svh;max-height:none;padding-top:84px;}
+.hero-media-dark{background:radial-gradient(110% 70% at 85% 0%,rgba(226,19,19,.20),transparent 58%),radial-gradient(90% 60% at 0% 100%,rgba(226,19,19,.08),transparent 60%),linear-gradient(180deg,#151515 0%,#0b0b0b 100%);}
+.hero-strip{position:relative;z-index:2;margin-bottom:22px;}
+.hs-label{padding:0 24px;max-width:720px;margin:0 auto 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-dim);font-weight:600;}
+.mq{display:flex;overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;-ms-overflow-style:none;padding:4px 0 6px;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);}
+.mq::-webkit-scrollbar{display:none;}
+.mq-item{flex:0 0 auto;width:150px;height:186px;margin-right:12px;position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;padding:0;background:#0a0a0a;cursor:pointer;color:#fff;text-align:left;transition:border-color .25s ease,transform .25s ease;}
+.mq-item:hover,.mq-item:focus-visible{border-color:rgba(226,19,19,.6);transform:translateY(-3px);outline:none;}
+.mq-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.mq-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,8,8,.92) 100%);pointer-events:none;}
+.mq-tag{position:absolute;top:9px;left:9px;z-index:2;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:3px;font-family:'Inter',sans-serif;}
+.mq-tag.other{background:#2a2a2a;border:1px solid rgba(255,255,255,.2);}
+.mq-name{position:absolute;left:11px;right:11px;bottom:11px;z-index:2;font-family:'Jost',sans-serif;font-weight:600;font-size:15px;line-height:1.2;}
+@media(min-width:720px){.mq-item{width:210px;height:260px;margin-right:14px;}}
+
+/* tier thumb + more */
+.tier-thumb{margin-top:18px;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:#0a0a0a;cursor:pointer;}
+.tier-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.tier:hover .tier-thumb img{transform:scale(1.05);}
+.tier-more{margin-top:16px;background:none;border:none;color:var(--red);font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:7px;font-family:inherit;}
+.tier-more:hover{color:#fff;}
+body.lang-ar .tier-more svg{transform:scaleX(-1);}
+
+/* tiers carousel on phones */
+.tier-dots{display:none;}
+@media(max-width:719px){
+  .tiers{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-24px;padding:6px 24px 10px;scroll-padding-inline:24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
+  .tiers::-webkit-scrollbar{display:none;}
+  .tier{flex:0 0 84%;scroll-snap-align:center;min-width:0;}
+  .tier-dots{display:flex;justify-content:center;gap:8px;margin-top:14px;}
+  .tier-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .2s ease,width .2s ease;}
+  .tier-dots i.on{background:var(--red);width:20px;border-radius:4px;}
+}
+
+/* service modal */
+.svc{position:fixed;inset:0;z-index:95;background:rgba(5,5,5,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+.svc.open{opacity:1;pointer-events:auto;}
+.svc-box{position:relative;width:100%;max-width:560px;max-height:92svh;overflow-y:auto;background:#121212;border:1px solid var(--line);border-radius:12px 12px 0 0;transform:translateY(24px);transition:transform .3s ease;-webkit-overflow-scrolling:touch;}
+.svc.open .svc-box{transform:none;}
+@media(min-width:720px){.svc{align-items:center;}.svc-box{border-radius:10px;}}
+.svc-close{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(12,12,12,.8);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.svc-close:hover{background:var(--red);border-color:var(--red);}
+.svc-stage{position:relative;aspect-ratio:4/3;background:#0a0a0a;}
+.svc-stage img{width:100%;height:100%;object-fit:cover;}
+.svc-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.svc-nav:hover{background:rgba(226,19,19,.7);}
+.svc-prev{left:10px;}.svc-next{right:10px;}
+.svc-thumbs{display:flex;gap:6px;padding:10px 20px 0;overflow-x:auto;}
+.svc-thumbs img{width:54px;height:54px;object-fit:cover;border-radius:3px;cursor:pointer;opacity:.5;flex:0 0 auto;outline:2px solid transparent;}
+.svc-thumbs img.on{opacity:1;outline-color:var(--red);}
+.svc-body{padding:20px 22px 22px;}
+.svc-kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);}
+.svc-price{color:var(--fg);letter-spacing:.02em;text-transform:none;font-weight:600;}
+.svc-title{font-size:25px;font-weight:600;color:#fff;margin:8px 0 0;line-height:1.15;}
+.svc-desc{margin-top:14px;}
+.svc-desc .tier-duration{margin-top:0;}
+.svc-desc ul{list-style:none;margin:16px 0 0;padding:0;}
+.svc-desc li{font-size:14px;color:var(--fg);padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;}
+.svc-desc li:first-child{border-top:none;}
+.svc-desc li svg{flex:0 0 auto;margin-top:3px;color:var(--red);}
+.svc-desc .tier-duration{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--fg-dim);}
+.svc-desc .tier-duration svg{color:var(--red);flex:0 0 auto;}
+.svc-desc .tier-solves{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:#d8d6d2;}
+.svc-desc .tier-solves strong{color:#fff;}
+.svc-plain{font-size:14.5px;line-height:1.65;color:#d8d6d2;margin:0;}
+.svc-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+.svc-actions .btn{justify-content:center;width:100%;}
+.svc-row{display:flex;gap:10px;}
+.svc-row .btn{flex:1;}
+.svc-actions .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--fg);text-decoration:none;}
+.svc-actions .btn-ghost:hover{border-color:var(--red);color:#fff;}
+.svc-link{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--fg-dim);text-decoration:underline;}
+.svc-link:hover{color:#fff;}
+body.svc-lock{overflow:hidden;}
+/* FEAT:END home-css */
+</style>
 </head>
 <body id="body">
 <!-- ND:START sprite -->
@@ -505,8 +591,14 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-media"><img src="images/hero.jpg" alt="Bicifull Care bike service in Abu Dhabi"></div>
+  <div class="hero-media hero-media-dark" aria-hidden="true"></div>
   <div class="hero-scrim"></div>
+  <!-- FEAT:START hero-strip -->
+  <div class="hero-strip">
+    <div class="hs-label"><span class="lang-block" data-lang="en">Real bikes we've serviced &middot; tap one to see the service</span><span class="lang-block" data-lang="ar" hidden>دراجات حقيقية قمنا بخدمتها &middot; اضغط لعرض الخدمة</span></div>
+    <div class="mq" id="hero-mq" aria-label="Serviced bikes"></div>
+  </div>
+  <!-- FEAT:END hero-strip -->
   <div class="hero-content">
 <!-- ND:START hero-banner -->
 <div class="nd-hero-banner" role="note">
@@ -563,7 +655,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
       <p class="lang-block" data-lang="en">Three levels of care, from a quick refresh to a full professional overhaul.</p>
       <p class="lang-block" data-lang="ar" hidden>ثلاثة مستويات من العناية، من تنظيف سريع إلى صيانة احترافية كاملة.</p>
     </div>
-    <div class="tiers">
+    <div class="tiers" id="tiers">
 
       <div class="tier reveal" data-tier="wash" onclick="selectTier('wash')">
         <span class="tier-index">01</span>
@@ -572,6 +664,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         <div class="tier-sub lang-block" data-lang="en">Wash &amp; lubricate</div>
         <div class="tier-sub lang-block" data-lang="ar" hidden>غسيل وتشحيم شامل</div>
         <div class="price-row"><span class="price">85 <span class="cur">AED</span></span></div>
+        <div class="tier-thumb" onclick="event.stopPropagation();openSvc('tier',0)"><img src="batch4/trek-madone-slr-gen8-wash-2/00-thumb.jpg" loading="lazy" alt="Wash 'n Lube service example"></div>
 
         <div class="tier-duration"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lang-block" data-lang="en">Approx. 1 hr</span><span class="lang-block" data-lang="ar" hidden>حوالي ساعة</span></div>
         <p class="tier-solves lang-block" data-lang="en"><strong>Solves:</strong> A dirty, noisy or sluggish drivetrain. Restores smooth shifting and a clean, quiet bike — ideal as regular upkeep between full services.</p>
@@ -591,6 +684,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         </ul>
         <div class="tier-tag lang-block" data-lang="en">Perfect for regular maintenance</div>
         <div class="tier-tag lang-block" data-lang="ar" hidden>مثالية للصيانة الدورية</div>
+        <button type="button" class="tier-more" onclick="event.stopPropagation();openSvc('tier',0)"><span class="lang-block" data-lang="en">See more</span><span class="lang-block" data-lang="ar" hidden>عرض المزيد</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
       <div class="tier featured reveal" data-tier="level2" onclick="selectTier('level2')">
@@ -601,6 +695,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         <div class="tier-sub lang-block" data-lang="en">Complete service</div>
         <div class="tier-sub lang-block" data-lang="ar" hidden>خدمة شاملة</div>
         <div class="price-row"><span class="price">200 <span class="cur">AED</span></span></div>
+        <div class="tier-thumb" onclick="event.stopPropagation();openSvc('tier',1)"><img src="batch4/trek-madone-slr-gen8-2/00-thumb.jpg" loading="lazy" alt="Level 2 service example"></div>
 
         <div class="tier-duration"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lang-block" data-lang="en">Approx. 2 hrs</span><span class="lang-block" data-lang="ar" hidden>حوالي ساعتين</span></div>
         <p class="tier-solves lang-block" data-lang="en"><strong>Solves:</strong> Creaks, stiff or noisy components and everyday wear. A full check of bearings, seatpost, brake pistons and torque points to catch small issues before they become costly repairs.</p>
@@ -628,6 +723,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         </ul>
         <div class="tier-tag lang-block" data-lang="en">Performance &amp; total safety</div>
         <div class="tier-tag lang-block" data-lang="ar" hidden>أداء وأمان كامل</div>
+        <button type="button" class="tier-more" onclick="event.stopPropagation();openSvc('tier',1)"><span class="lang-block" data-lang="en">See more</span><span class="lang-block" data-lang="ar" hidden>عرض المزيد</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
       <div class="tier reveal" data-tier="level3" onclick="selectTier('level3')">
@@ -637,6 +733,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         <div class="tier-sub lang-block" data-lang="en">Premium maintenance</div>
         <div class="tier-sub lang-block" data-lang="ar" hidden>صيانة متميزة</div>
         <div class="price-row"><span class="price">480 <span class="cur">AED</span></span></div>
+        <div class="tier-thumb" onclick="event.stopPropagation();openSvc('tier',2)"><img src="batch1/colnago-c64-3/00-thumb.jpg" loading="lazy" alt="Level 3 service example"></div>
 
         <div class="tier-duration"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lang-block" data-lang="en">Approx. 4.5 hrs</span><span class="lang-block" data-lang="ar" hidden>حوالي 4.5 ساعات</span></div>
         <p class="tier-solves lang-block" data-lang="en"><strong>Solves:</strong> Persistent creaks, gritty bearings, or a bike that hasn't had a deep service in a long time. Full disassembly, with every bearing and interface cleaned, greased and rebuilt.</p>
@@ -662,6 +759,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
         </ul>
         <div class="tier-tag lang-block" data-lang="en">For demanding bikes &amp; cyclists</div>
         <div class="tier-tag lang-block" data-lang="ar" hidden>للدراجات والراكبين المميزين</div>
+        <button type="button" class="tier-more" onclick="event.stopPropagation();openSvc('tier',2)"><span class="lang-block" data-lang="en">See more</span><span class="lang-block" data-lang="ar" hidden>عرض المزيد</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
     </div>
@@ -1112,7 +1210,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 
 
   /* ---------- Availability: fully booked periods (edit or add ranges here) ---------- */
-  const BOOKED_RANGES = [ { from: '2026-12-06', to: '2026-12-14' } ];
+  const BOOKED_RANGES = [ { from: '2026-12-15', to: '2026-12-18' } ];
   function localISO(d){ const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
   function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
   function activeBooked(){ const t = localISO(new Date()); return BOOKED_RANGES.filter(r => r.to >= t); }
@@ -1276,8 +1374,210 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     if(lb){ const id = lb.dataset.last; advState.last = (advState.last === id) ? null : id; renderAdvisor(); }
   });
 
+
+/* FEAT:START marquee-js */
+const MQS = [];
+function makeMarquee(el, speed){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = Array.from(el.children);
+  if(!items.length) return;
+  items.forEach(n => { const c = n.cloneNode(true); c.setAttribute('data-clone','1'); c.setAttribute('aria-hidden','true'); c.tabIndex = -1; c.querySelectorAll('button,a').forEach(x => x.tabIndex = -1); el.appendChild(c); });
+  const st = { el, speed, pos: 0, paused: reduce, vis: true, half: 0, reduce, t: null };
+  const measure = () => { const c = el.querySelector('[data-clone]'); st.half = c ? c.offsetLeft - items[0].offsetLeft : 0; };
+  const hold = () => { st.paused = true; clearTimeout(st.t); };
+  const release = (ms) => { if(st.reduce) return; clearTimeout(st.t); st.t = setTimeout(() => { st.pos = el.scrollLeft; st.paused = false; }, ms); };
+  el.addEventListener('mouseenter', hold);
+  el.addEventListener('mouseleave', () => release(300));
+  el.addEventListener('focusin', hold);
+  el.addEventListener('focusout', () => release(600));
+  el.addEventListener('touchstart', hold, { passive: true });
+  el.addEventListener('touchend', () => release(2500), { passive: true });
+  el.addEventListener('wheel', () => { hold(); release(2500); }, { passive: true });
+  el.addEventListener('scroll', () => {
+    if(!st.half) return;
+    if(el.scrollLeft >= st.half) { el.scrollLeft -= st.half; }
+    else if(el.scrollLeft <= 0 && st.paused) { el.scrollLeft += st.half; }
+    if(Math.abs(el.scrollLeft - Math.round(st.pos)) > 2) st.pos = el.scrollLeft;
+  }, { passive: true });
+  if('IntersectionObserver' in window){ new IntersectionObserver(es => { st.vis = es[0].isIntersecting; }, { threshold: 0 }).observe(el); }
+  window.addEventListener('resize', measure);
+  el.querySelectorAll('img').forEach(i => i.addEventListener('load', measure));
+  measure(); setTimeout(measure, 600);
+  MQS.push(st);
+}
+(function loop(){
+  let last = performance.now();
+  function f(now){
+    const dt = Math.min(now - last, 60) / 1000; last = now;
+    for(const s of MQS){
+      if(s.paused || !s.vis || !s.half || document.hidden) continue;
+      s.pos += s.speed * dt;
+      if(s.pos >= s.half) s.pos -= s.half;
+      s.el.scrollLeft = s.pos;
+    }
+    requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+})();
+/* FEAT:END marquee-js */
+
+/* FEAT:START home-js */
+const HOME_BIKES = [{"id": "santa-cruz-bronson-5-2", "name": "Santa Cruz Bronson", "cat": "level2", "title": "Santa Cruz Bronson 5 — Level 2", "cover": "batch4/santa-cruz-bronson-5-2/00-thumb.jpg", "photos": [{"s": "batch4/santa-cruz-bronson-5-2/00.jpg", "t": "batch4/santa-cruz-bronson-5-2/00-thumb.jpg"}, {"s": "batch4/santa-cruz-bronson-5-2/01.jpg", "t": "batch4/santa-cruz-bronson-5-2/01-thumb.jpg"}, {"s": "batch4/santa-cruz-bronson-5-2/02.jpg", "t": "batch4/santa-cruz-bronson-5-2/02-thumb.jpg"}]}, {"id": "colnago-y1rs-3", "name": "Colnago Y1RS", "cat": "level3", "title": "Colnago Y1RS — Level 3", "cover": "batch4/colnago-y1rs-3/00-thumb.jpg", "photos": [{"s": "batch4/colnago-y1rs-3/00.jpg", "t": "batch4/colnago-y1rs-3/00-thumb.jpg"}, {"s": "batch4/colnago-y1rs-3/01.jpg", "t": "batch4/colnago-y1rs-3/01-thumb.jpg"}, {"s": "batch4/colnago-y1rs-3/02.jpg", "t": "batch4/colnago-y1rs-3/02-thumb.jpg"}]}, {"id": "trek-blanca-2", "name": "Trek Émonda SL5", "cat": "level2", "title": "Trek Émonda SL5 — Level 2", "cover": "batch2/trek-blanca-2/00-thumb.jpg", "photos": [{"s": "batch2/trek-blanca-2/00.jpg", "t": "batch2/trek-blanca-2/00-thumb.jpg"}, {"s": "batch2/trek-blanca-2/01.jpg", "t": "batch2/trek-blanca-2/01-thumb.jpg"}, {"s": "batch2/trek-blanca-2/02.jpg", "t": "batch2/trek-blanca-2/02-thumb.jpg"}, {"s": "batch2/trek-blanca-2/03.jpg", "t": "batch2/trek-blanca-2/03-thumb.jpg"}]}, {"id": "canyon-speedmax-cfr-di2-3", "name": "Canyon Speedmax CFR Disc Di2", "cat": "level3", "title": "Canyon Speedmax CFR Disc Di2 — Level 3", "cover": "batch4/canyon-speedmax-cfr-di2-3/00-thumb.jpg", "photos": [{"s": "batch4/canyon-speedmax-cfr-di2-3/00.jpg", "t": "batch4/canyon-speedmax-cfr-di2-3/00-thumb.jpg"}, {"s": "batch4/canyon-speedmax-cfr-di2-3/01.jpg", "t": "batch4/canyon-speedmax-cfr-di2-3/01-thumb.jpg"}, {"s": "batch4/canyon-speedmax-cfr-di2-3/02.jpg", "t": "batch4/canyon-speedmax-cfr-di2-3/02-thumb.jpg"}, {"s": "batch4/canyon-speedmax-cfr-di2-3/03.jpg", "t": "batch4/canyon-speedmax-cfr-di2-3/03-thumb.jpg"}, {"s": "batch4/canyon-speedmax-cfr-di2-3/04.jpg", "t": "batch4/canyon-speedmax-cfr-di2-3/04-thumb.jpg"}]}, {"id": "colnago-c64-3", "name": "Colnago C64", "cat": "level3", "title": "Colnago C64 — Level 3", "cover": "batch1/colnago-c64-3/00-thumb.jpg", "photos": [{"s": "batch1/colnago-c64-3/00.jpg", "t": "batch1/colnago-c64-3/00-thumb.jpg"}, {"s": "batch1/colnago-c64-3/01.jpg", "t": "batch1/colnago-c64-3/01-thumb.jpg"}, {"s": "batch1/colnago-c64-3/02.jpg", "t": "batch1/colnago-c64-3/02-thumb.jpg"}, {"s": "batch1/colnago-c64-3/03.jpg", "t": "batch1/colnago-c64-3/03-thumb.jpg"}]}, {"id": "specialized-s-works-tarmac-sl7-handlebar", "name": "Specialized handlebar replacement", "cat": "other", "title": "Handlebar Replacement — Specialized S-Works Tarmac SL7", "cover": "batch4/specialized-s-works-tarmac-sl7-handlebar/02-thumb.jpg", "photos": [{"s": "batch4/specialized-s-works-tarmac-sl7-handlebar/01.jpg", "t": "batch4/specialized-s-works-tarmac-sl7-handlebar/01-thumb.jpg"}, {"s": "batch4/specialized-s-works-tarmac-sl7-handlebar/02.jpg", "t": "batch4/specialized-s-works-tarmac-sl7-handlebar/02-thumb.jpg"}]}, {"id": "specialized-s-works-tarmac-sl7-3", "name": "S-Works Tarmac SL7", "cat": "level3", "title": "Specialized S-Works Tarmac SL7 — Level 3", "cover": "batch4/specialized-s-works-tarmac-sl7-3/00-thumb.jpg", "photos": [{"s": "batch4/specialized-s-works-tarmac-sl7-3/00.jpg", "t": "batch4/specialized-s-works-tarmac-sl7-3/00-thumb.jpg"}, {"s": "batch4/specialized-s-works-tarmac-sl7-3/01.jpg", "t": "batch4/specialized-s-works-tarmac-sl7-3/01-thumb.jpg"}, {"s": "batch4/specialized-s-works-tarmac-sl7-3/02.jpg", "t": "batch4/specialized-s-works-tarmac-sl7-3/02-thumb.jpg"}]}, {"id": "trek-madone-slr-gen8-2", "name": "Trek Madone SLR Gen 8", "cat": "level2", "title": "Trek Madone SLR Gen 8 (Project One) — Level 2", "cover": "batch4/trek-madone-slr-gen8-2/00-thumb.jpg", "photos": [{"s": "batch4/trek-madone-slr-gen8-2/00.jpg", "t": "batch4/trek-madone-slr-gen8-2/00-thumb.jpg"}, {"s": "batch4/trek-madone-slr-gen8-2/01.jpg", "t": "batch4/trek-madone-slr-gen8-2/01-thumb.jpg"}, {"s": "batch4/trek-madone-slr-gen8-2/02.jpg", "t": "batch4/trek-madone-slr-gen8-2/02-thumb.jpg"}, {"s": "batch4/trek-madone-slr-gen8-2/03.jpg", "t": "batch4/trek-madone-slr-gen8-2/03-thumb.jpg"}]}, {"id": "pinarello-dogma-f-2", "name": "Pinarello Dogma F", "cat": "level2", "title": "Pinarello Dogma F — Level 2", "cover": "batch4/pinarello-dogma-f-2/00-thumb.jpg", "photos": [{"s": "batch4/pinarello-dogma-f-2/00.jpg", "t": "batch4/pinarello-dogma-f-2/00-thumb.jpg"}, {"s": "batch4/pinarello-dogma-f-2/01.jpg", "t": "batch4/pinarello-dogma-f-2/01-thumb.jpg"}, {"s": "batch4/pinarello-dogma-f-2/02.jpg", "t": "batch4/pinarello-dogma-f-2/02-thumb.jpg"}, {"s": "batch4/pinarello-dogma-f-2/03.jpg", "t": "batch4/pinarello-dogma-f-2/03-thumb.jpg"}]}, {"id": "canyon-aeroad-cf-slx-3", "name": "Canyon Aeroad CF SLX", "cat": "level3", "title": "Canyon Aeroad CF SLX — Level 3", "cover": "batch4/canyon-aeroad-cf-slx-3/00-thumb.jpg", "photos": [{"s": "batch4/canyon-aeroad-cf-slx-3/00.jpg", "t": "batch4/canyon-aeroad-cf-slx-3/00-thumb.jpg"}, {"s": "batch4/canyon-aeroad-cf-slx-3/01.jpg", "t": "batch4/canyon-aeroad-cf-slx-3/01-thumb.jpg"}, {"s": "batch4/canyon-aeroad-cf-slx-3/02.jpg", "t": "batch4/canyon-aeroad-cf-slx-3/02-thumb.jpg"}, {"s": "batch4/canyon-aeroad-cf-slx-3/03.jpg", "t": "batch4/canyon-aeroad-cf-slx-3/03-thumb.jpg"}]}];
+const TIER_PH = {"wash": [{"s": "batch4/trek-madone-slr-gen8-wash-2/00.jpg", "t": "batch4/trek-madone-slr-gen8-wash-2/00-thumb.jpg"}], "level2": [{"s": "batch4/trek-madone-slr-gen8-2/00.jpg", "t": "batch4/trek-madone-slr-gen8-2/00-thumb.jpg"}], "level3": [{"s": "batch1/colnago-c64-3/00.jpg", "t": "batch1/colnago-c64-3/00-thumb.jpg"}]};
+const TIER_KEYS = ['wash','level2','level3'];
+const LVL = { wash:{en:"Wash 'n Lube",ar:'غسيل وتشحيم'}, level2:{en:'Level 2',ar:'المستوى الثاني'}, level3:{en:'Level 3',ar:'المستوى الثالث'}, other:{en:'Individual service',ar:'خدمة منفردة'} };
+const SVC_T = {
+  en:{ more:'See full photos', want:'I want the same service for my bike', wantT:'I want this service for my bike', select:'Select this service', selected:'Selected ✓', next:'Next service', quoted:'Quoted per job', moreT:'See more work in this category' },
+  ar:{ more:'عرض كل الصور', want:'أريد نفس الخدمة لدراجتي', wantT:'أريد هذه الخدمة لدراجتي', select:'اختر هذه الخدمة', selected:'تم الاختيار ✓', next:'الخدمة التالية', quoted:'السعر حسب العمل', moreT:'شاهد المزيد من أعمال هذه الفئة' }
+};
+const OTHER_DESC = {
+  en:'Handlebar replacement: removing the old bar, re-routing cables and hoses, fitting and aligning the new bar, and a final safety and setup check — all done at your door.',
+  ar:'استبدال المقود: فك المقود القديم، إعادة تمرير الكابلات والخراطيم، تركيب وضبط المقود الجديد، وفحص نهائي للأمان والضبط — كل ذلك عند باب منزلك.'
+};
+let svcKind = null, svcIdx = 0, svcPh = 0;
+
+function buildHeroStrip(){
+  const mq = document.getElementById('hero-mq');
+  mq.innerHTML = HOME_BIKES.map((b,i) => `<button type="button" class="mq-item" onclick="openSvc('bike',${i})" aria-label="${b.title}"><img src="${b.cover}" alt="${b.title}" ${i<3?'':'loading="lazy"'} draggable="false"><span class="mq-tag ${b.cat==='other'?'other':''}">${b.cat==='other'?'Service':LVL[b.cat].en}</span><span class="mq-name">${b.name}</span></button>`).join('');
+  makeMarquee(mq, 38);
+}
+function svcData(){
+  if(svcKind==='tier'){
+    const k = TIER_KEYS[svcIdx];
+    return { tier:k, title:{en:tierInfo[k].en, ar:tierInfo[k].ar}, photos:TIER_PH[k], price:tierInfo[k].price };
+  }
+  const b = HOME_BIKES[svcIdx];
+  return { tier: b.cat==='other'?null:b.cat, title:{en:b.title, ar:b.title}, photos:b.photos, price: b.cat==='other'?null:tierInfo[b.cat].price, bike:b };
+}
+function renderSvc(){
+  const d = svcData(), L = currentLang, T = SVC_T[L];
+  const ph = d.photos[svcPh] || d.photos[0];
+  document.getElementById('svc-img').src = ph.s; document.getElementById('svc-img').alt = d.title[L];
+  const multi = d.photos.length > 1;
+  document.getElementById('svc-prev').style.display = multi ? '' : 'none';
+  document.getElementById('svc-nextp').style.display = multi ? '' : 'none';
+  document.getElementById('svc-thumbs').innerHTML = multi ? d.photos.map((p,i)=>`<img src="${p.t}" class="${i===svcPh?'on':''}" onclick="svcGo(${i})" alt="">`).join('') : '';
+  document.getElementById('svc-thumbs').style.display = multi ? '' : 'none';
+  const lvlKey = d.tier || 'other';
+  document.getElementById('svc-lvl').textContent = LVL[lvlKey][L];
+  document.getElementById('svc-price').textContent = d.price ? (L==='ar' ? `${d.price} درهم` : `${d.price} AED`) : T.quoted;
+  document.getElementById('svc-title').textContent = d.title[L];
+  const desc = document.getElementById('svc-desc');
+  if(d.tier){
+    const card = document.querySelector('.tier[data-tier="'+d.tier+'"]');
+    desc.innerHTML = [...card.querySelectorAll('.tier-duration,.tier-solves,ul')].map(n=>n.outerHTML).join('');
+    desc.querySelectorAll('.lang-block').forEach(el=>{ el.hidden = el.dataset.lang !== L; });
+  } else {
+    desc.innerHTML = `<p class="svc-plain">${OTHER_DESC[L]}</p>`;
+  }
+  // actions
+  let text;
+  if(svcKind==='tier'){
+    text = L==='ar' ? `مرحباً بايسيفول كير، أرغب في حجز خدمة ${tierInfo[d.tier].ar} (${tierInfo[d.tier].price} درهم).` : `Hi Bicifull Care, I'd like to book the ${tierInfo[d.tier].en} service (${tierInfo[d.tier].price} AED).`;
+  } else {
+    text = L==='ar' ? `مرحباً بايسيفول كير، رأيت خدمة "${d.title.en}" في موقعكم وأرغب في نفس الخدمة لدراجتي.` : `Hi Bicifull Care, I saw the "${d.title.en}" service on your website and I'd like the same service for my bike.`;
+  }
+  const want = document.getElementById('svc-want');
+  want.href = waLink(L, text);
+  want.textContent = svcKind==='tier' ? T.wantT : T.want;
+  const sel = document.getElementById('svc-select');
+  sel.style.display = d.tier ? '' : 'none';
+  sel.textContent = (d.tier && selectedTier===d.tier) ? T.selected : T.select;
+  document.getElementById('svc-next').textContent = T.next + ' →';
+  const more = document.getElementById('svc-more');
+  more.textContent = svcKind==='tier' ? T.moreT : T.more;
+  more.href = svcKind==='tier' ? 'portfolio/#cat-'+d.tier : 'portfolio/';
+}
+function openSvc(kind, i){
+  svcKind = kind; svcIdx = i; svcPh = 0;
+  renderSvc();
+  document.getElementById('svc').classList.add('open');
+  document.body.classList.add('svc-lock');
+  document.getElementById('svc-box').scrollTop = 0;
+}
+function closeSvc(){ document.getElementById('svc').classList.remove('open'); document.body.classList.remove('svc-lock'); svcKind = null; }
+function svcNext(){
+  const n = svcKind==='tier' ? TIER_KEYS.length : HOME_BIKES.length;
+  svcIdx = (svcIdx + 1) % n; svcPh = 0; renderSvc();
+  document.getElementById('svc-box').scrollTop = 0;
+}
+function svcPhoto(dir){ const n = svcData().photos.length; svcPh = (svcPh + dir + n) % n; renderSvc(); }
+function svcGo(i){ svcPh = i; renderSvc(); }
+function svcSelect(){
+  const d = svcData(); if(!d.tier) return;
+  if(selectedTier !== d.tier) selectTier(d.tier);
+  closeSvc();
+  const b = document.getElementById('tier-book-btn');
+  const tc = document.querySelector('.tier[data-tier="'+d.tier+'"]');
+  setTimeout(()=>{
+    if(tc) { const c = document.getElementById('tiers'); if(c && c.scrollWidth > c.clientWidth){ c.scrollLeft += (tc.getBoundingClientRect().left + tc.getBoundingClientRect().width/2) - (c.getBoundingClientRect().left + c.getBoundingClientRect().width/2); } }
+    if(b) b.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 60);
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape' && svcKind) closeSvc(); });
+(function(){ const _sl = setLang; setLang = function(l){ _sl(l); if(svcKind) renderSvc(); }; })();
+
+/* tier carousel: dots + start on recommended */
+(function(){
+  const c = document.getElementById('tiers'); if(!c) return;
+  const cards = [...c.querySelectorAll('.tier')];
+  const dots = document.createElement('div'); dots.className = 'tier-dots';
+  dots.innerHTML = cards.map(()=>'<i></i>').join('');
+  c.insertAdjacentElement('afterend', dots);
+  function upd(){
+    const cr = c.getBoundingClientRect(), mid = cr.left + cr.width/2;
+    let best = 0, bd = 1e9;
+    cards.forEach((el,i)=>{ const r = el.getBoundingClientRect(); const d = Math.abs(r.left + r.width/2 - mid); if(d < bd){ bd = d; best = i; } });
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on', i===best));
+  }
+  c.addEventListener('scroll', upd, { passive:true });
+  window.addEventListener('resize', upd);
+  function center(i, smooth){
+    if(c.scrollWidth <= c.clientWidth + 2) return;
+    const cr = c.getBoundingClientRect(), r = cards[i].getBoundingClientRect();
+    c.scrollTo({ left: c.scrollLeft + (r.left + r.width/2) - (cr.left + cr.width/2), behavior: smooth ? 'smooth' : 'auto' });
+  }
+  dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if(i>=0) center(i,true); });
+  setTimeout(()=>{ center(1,false); upd(); }, 50);
+  upd();
+})();
+buildHeroStrip();
+/* FEAT:END home-js */
+
   setLang('en');
 </script>
 
+
+<!-- FEAT:START svc-modal -->
+<div class="svc" id="svc" role="dialog" aria-modal="true" aria-labelledby="svc-title" onclick="if(event.target===this)closeSvc()">
+  <div class="svc-box" id="svc-box">
+    <button type="button" class="svc-close" onclick="closeSvc()" aria-label="Close">&times;</button>
+    <div class="svc-stage"><img id="svc-img" alt=""><button type="button" class="svc-nav svc-prev" id="svc-prev" onclick="svcPhoto(-1)" aria-label="Previous photo">&#8249;</button><button type="button" class="svc-nav svc-next" id="svc-nextp" onclick="svcPhoto(1)" aria-label="Next photo">&#8250;</button></div>
+    <div class="svc-thumbs" id="svc-thumbs"></div>
+    <div class="svc-body">
+      <div class="svc-kicker"><span id="svc-lvl"></span><span class="svc-price" id="svc-price"></span></div>
+      <h3 class="svc-title" id="svc-title"></h3>
+      <div class="svc-desc" id="svc-desc"></div>
+      <div class="svc-actions">
+        <a class="btn btn-primary" id="svc-want" target="_blank" rel="noopener"></a>
+        <div class="svc-row">
+          <button type="button" class="btn btn-ghost" id="svc-select" onclick="svcSelect()"></button>
+          <button type="button" class="btn btn-ghost" id="svc-next" onclick="svcNext()"></button>
+        </div>
+      </div>
+      <a class="svc-link" id="svc-more" href="portfolio/"></a>
+    </div>
+  </div>
+</div>
+<!-- FEAT:END svc-modal -->
+<!-- FEAT:START to-top-btn -->
+<button type="button" class="to-top" id="to-top" aria-label="Back to top / العودة للأعلى" title="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function(){var b=document.getElementById('to-top');if(!b)return;
+function t(){b.classList.toggle('show',window.scrollY>700);}
+window.addEventListener('scroll',t,{passive:true});t();
+b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();
+</script>
+<!-- FEAT:END to-top-btn -->
 </body>
 </html>

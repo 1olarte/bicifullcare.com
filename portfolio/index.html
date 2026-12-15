@@ -226,6 +226,49 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<style>
+/* FEAT:START to-top */
+.to-top{position:fixed;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.88);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background .2s ease,border-color .2s ease;}
+.to-top.show{opacity:1;transform:none;pointer-events:auto;}
+.to-top:hover{background:var(--red);border-color:var(--red);}
+/* FEAT:END to-top */
+</style>
+
+<style>
+/* FEAT:START port-css */
+.cat-nav{position:sticky;top:var(--tb,64px);z-index:50;margin:0 -24px;padding:10px 24px;background:rgba(11,11,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;}
+.cat-nav::-webkit-scrollbar{display:none;}
+.cat-pill{flex:0 0 auto;white-space:nowrap;}
+.cat-pill.active{background:var(--red);border-color:var(--red);color:#fff;}
+.cat-section{scroll-margin-top:calc(var(--tb,64px) + 64px);}
+.mq{display:flex;overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;-ms-overflow-style:none;padding:4px 0 6px;margin:0 -24px;padding-inline:24px;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);}
+.mq::-webkit-scrollbar{display:none;}
+.mq > .bike-card{flex:0 0 auto;width:236px;margin-right:14px;}
+body.lang-ar .mq .card-title, body.lang-ar .all-grid .card-title{direction:rtl;text-align:right;}
+.seeall-row{display:flex;justify-content:center;margin-top:22px;}
+.seeall{background:transparent;border:1px solid var(--line);color:#fff;font-weight:600;font-size:14px;padding:12px 22px;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:border-color .2s ease,background .2s ease;}
+.seeall:hover{border-color:var(--red);background:rgba(226,19,19,.08);}
+body.lang-ar .seeall svg{transform:scaleX(-1);}
+.card-actions{padding:0 16px 16px;}
+.card-want{width:100%;background:transparent;border:1px solid rgba(226,19,19,.5);color:#fff;font-size:12.5px;font-weight:600;padding:9px 10px;border-radius:3px;cursor:pointer;transition:background .2s ease,border-color .2s ease;display:flex;align-items:center;justify-content:center;gap:7px;}
+.card-want:hover{background:var(--red);border-color:var(--red);}
+.bike-card .card-title{padding-bottom:12px;}
+/* all-services popup */
+.allm{position:fixed;inset:0;z-index:90;background:#080808;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+.allm.open{opacity:1;pointer-events:auto;}
+.allm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);gap:12px;}
+.allm-head h2{font-size:22px;font-weight:600;color:#fff;}
+.allm-head .count{font-size:13px;color:var(--fg-dim);margin-inline-start:12px;}
+.allm-body{flex:1;overflow-y:auto;padding:22px;-webkit-overflow-scrolling:touch;}
+.allm-body .card-grid{max-width:1080px;margin:0 auto;}
+body.allm-lock{overflow:hidden;}
+/* gallery CTA */
+.gmodal-cta{padding:12px 22px;display:flex;justify-content:center;border-top:1px solid var(--line);}
+.gmodal-cta button{background:var(--red);color:#fff;border:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:3px;cursor:pointer;width:100%;max-width:420px;}
+.gmodal-cta button:hover{filter:brightness(1.1);}
+@media(min-width:720px){.mq > .bike-card{width:260px;}}
+/* FEAT:END port-css */
+</style>
 </head>
 <body id="body">
 
@@ -305,17 +348,17 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 
   <div class="phero-stats reveal" id="phero-stats"></div>
 
-  <nav class="cat-nav reveal">
-    <a class="cat-pill" href="#cat-wash">
+  <nav class="cat-nav" id="cat-nav" aria-label="Sections">
+    <a class="cat-pill" data-cat="wash" href="#cat-wash">
       <span class="lang-block" data-lang="en">Wash 'n Lube</span><span class="lang-block" data-lang="ar" hidden>غسيل وتشحيم</span>
     </a>
-    <a class="cat-pill" href="#cat-level2">
+    <a class="cat-pill" data-cat="level2" href="#cat-level2">
       <span class="lang-block" data-lang="en">Level 2</span><span class="lang-block" data-lang="ar" hidden>المستوى الثاني</span>
     </a>
-    <a class="cat-pill" href="#cat-level3">
+    <a class="cat-pill" data-cat="level3" href="#cat-level3">
       <span class="lang-block" data-lang="en">Level 3</span><span class="lang-block" data-lang="ar" hidden>المستوى الثالث</span>
     </a>
-    <a class="cat-pill" href="#cat-other">
+    <a class="cat-pill" data-cat="other" href="#cat-other">
       <span class="lang-block" data-lang="en">Other services</span><span class="lang-block" data-lang="ar" hidden>خدمات أخرى</span>
     </a>
   </nav>
@@ -328,7 +371,8 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
       <h2 class="lang-block" data-lang="ar" hidden>غسيل وتشحيم</h2>
       <span class="count" id="count-wash"></span>
     </div>
-    <div class="card-grid reveal" id="grid-wash"></div>
+    <div class="mq pmq" id="grid-wash"></div>
+    <div class="seeall-row"><button type="button" class="seeall" id="seeall-wash" onclick="openAll('wash')"></button></div>
   </section>
 
   <hr class="divider">
@@ -339,7 +383,8 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
       <h2 class="lang-block" data-lang="ar" hidden>المستوى الثاني</h2>
       <span class="count" id="count-level2"></span>
     </div>
-    <div class="card-grid reveal" id="grid-level2"></div>
+    <div class="mq pmq" id="grid-level2"></div>
+    <div class="seeall-row"><button type="button" class="seeall" id="seeall-level2" onclick="openAll('level2')"></button></div>
   </section>
 
   <hr class="divider">
@@ -350,7 +395,8 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
       <h2 class="lang-block" data-lang="ar" hidden>المستوى الثالث</h2>
       <span class="count" id="count-level3"></span>
     </div>
-    <div class="card-grid reveal" id="grid-level3"></div>
+    <div class="mq pmq" id="grid-level3"></div>
+    <div class="seeall-row"><button type="button" class="seeall" id="seeall-level3" onclick="openAll('level3')"></button></div>
   </section>
 
   <hr class="divider">
@@ -363,7 +409,8 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     </div>
     <p class="lang-block" data-lang="en" style="color:var(--fg-dim);font-size:14px;margin:-16px 0 26px;max-width:56ch;">Specialized work outside the three main packages — suspension rebuilds, deep cleans, and specific fixes.</p>
     <p class="lang-block" data-lang="ar" hidden style="color:var(--fg-dim);font-size:14px;margin:-16px 0 26px;max-width:56ch;">أعمال متخصصة خارج الباقات الثلاث الرئيسية — صيانة التعليق، تنظيف عميق، وإصلاحات محددة.</p>
-    <div class="card-grid reveal" id="grid-other"></div>
+    <div class="mq pmq" id="grid-other"></div>
+    <div class="seeall-row"><button type="button" class="seeall" id="seeall-other" onclick="openAll('other')"></button></div>
   </section>
 
   <section class="book-cta reveal">
@@ -390,6 +437,13 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 </div>
 
 <!-- GALLERY MODAL -->
+
+<!-- FEAT:START all-modal -->
+<div class="allm" id="allm" role="dialog" aria-modal="true">
+  <div class="allm-head"><div style="display:flex;align-items:baseline;flex-wrap:wrap"><h2 id="allm-title"></h2><span class="count" id="allm-count"></span></div><button class="gmodal-close" onclick="closeAll()" aria-label="Close">&times;</button></div>
+  <div class="allm-body"><div class="card-grid all-grid" id="allm-grid"></div></div>
+</div>
+<!-- FEAT:END all-modal -->
 <div class="gmodal" id="gmodal">
   <div class="gmodal-head">
     <div class="gmodal-title" id="gmodal-title"></div>
@@ -408,6 +462,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     <span class="gmodal-counter" id="gmodal-counter"></span>
   </div>
   <div class="gmodal-thumbs" id="gmodal-thumbs"></div>
+  <div class="gmodal-cta"><button type="button" id="gmodal-want" onclick="wantSame(currentGallery.id)"></button></div>
 </div>
 
 <!-- STICKY CTA -->
@@ -453,7 +508,7 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   let currentGallery = null;
   let currentIndex = 0;
 
-  function waLink(lang){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText[lang])}`; }
+  function waLink(lang, text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text || waText[lang])}`; }
 
   function setLang(lang){
     currentLang = lang;
@@ -475,33 +530,111 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     if(currentGallery) document.getElementById('gmodal-title').textContent = currentGallery.title;
   }
 
-  function renderCards(){
-    const cats = {wash:[], level2:[], level3:[], other:[]};
-    PORTFOLIO.forEach(e => cats[e.category].push(e));
 
-    document.getElementById('phero-stats').innerHTML = `
-      <div><span class="num">${PORTFOLIO.length}</span><span class="lbl">${currentLang==='ar'?'دراجة وخدمة':'bikes &amp; services'}</span></div>
-      <div><span class="num">${PORTFOLIO.reduce((a,e)=>a+e.media.length,0)}</span><span class="lbl">${currentLang==='ar'?'صورة وفيديو':'photos &amp; videos'}</span></div>
-    `;
-
-    Object.keys(cats).forEach(cat => {
-      const grid = document.getElementById('grid-' + cat);
-      const countEl = document.getElementById('count-' + cat);
-      countEl.textContent = cats[cat].length + (currentLang==='ar' ? ' عنصر' : ' items');
-      grid.innerHTML = cats[cat].map(e => `
+/* FEAT:START marquee-js */
+const MQS = [];
+function makeMarquee(el, speed){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = Array.from(el.children);
+  if(!items.length) return;
+  items.forEach(n => { const c = n.cloneNode(true); c.setAttribute('data-clone','1'); c.setAttribute('aria-hidden','true'); c.tabIndex = -1; c.querySelectorAll('button,a').forEach(x => x.tabIndex = -1); el.appendChild(c); });
+  const st = { el, speed, pos: 0, paused: reduce, vis: true, half: 0, reduce, t: null };
+  const measure = () => { const c = el.querySelector('[data-clone]'); st.half = c ? c.offsetLeft - items[0].offsetLeft : 0; };
+  const hold = () => { st.paused = true; clearTimeout(st.t); };
+  const release = (ms) => { if(st.reduce) return; clearTimeout(st.t); st.t = setTimeout(() => { st.pos = el.scrollLeft; st.paused = false; }, ms); };
+  el.addEventListener('mouseenter', hold);
+  el.addEventListener('mouseleave', () => release(300));
+  el.addEventListener('focusin', hold);
+  el.addEventListener('focusout', () => release(600));
+  el.addEventListener('touchstart', hold, { passive: true });
+  el.addEventListener('touchend', () => release(2500), { passive: true });
+  el.addEventListener('wheel', () => { hold(); release(2500); }, { passive: true });
+  el.addEventListener('scroll', () => {
+    if(!st.half) return;
+    if(el.scrollLeft >= st.half) { el.scrollLeft -= st.half; }
+    else if(el.scrollLeft <= 0 && st.paused) { el.scrollLeft += st.half; }
+    if(Math.abs(el.scrollLeft - Math.round(st.pos)) > 2) st.pos = el.scrollLeft;
+  }, { passive: true });
+  if('IntersectionObserver' in window){ new IntersectionObserver(es => { st.vis = es[0].isIntersecting; }, { threshold: 0 }).observe(el); }
+  window.addEventListener('resize', measure);
+  el.querySelectorAll('img').forEach(i => i.addEventListener('load', measure));
+  measure(); setTimeout(measure, 600);
+  MQS.push(st);
+}
+(function loop(){
+  let last = performance.now();
+  function f(now){
+    const dt = Math.min(now - last, 60) / 1000; last = now;
+    for(const s of MQS){
+      if(s.paused || !s.vis || !s.half || document.hidden) continue;
+      s.pos += s.speed * dt;
+      if(s.pos >= s.half) s.pos -= s.half;
+      s.el.scrollLeft = s.pos;
+    }
+    requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+})();
+/* FEAT:END marquee-js */
+  const MQ_MAX = 10;
+  const PT = {
+    en:{ want:'I want this service', wantG:'I want the same service for my bike', all:n=>`See all ${n} services`, items:n=>`${n} items`, bikes:'bikes & services', media:'photos & videos' },
+    ar:{ want:'أريد هذه الخدمة', wantG:'أريد نفس الخدمة لدراجتي', all:n=>`عرض كل الخدمات (${n})`, items:n=>`${n} عنصر`, bikes:'دراجة وخدمة', media:'صورة وفيديو' }
+  };
+  const bi = e => e.media.some(m=>m.type==='video') && false;
+  function cardHTML(e){
+    return `
         <div class="bike-card" onclick="openGallery('${e.id}')">
           <div class="thumb-wrap">
-            <img src="${e.cover}" loading="lazy" alt="${e.title}">
+            <img src="${e.cover}" loading="lazy" alt="${e.title}" draggable="false">
             <span class="count-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
               ${e.media.length}
             </span>
           </div>
           <div class="card-title">${e.title}</div>
-        </div>
-      `).join('');
-    });
+          <div class="card-actions"><button type="button" class="card-want" onclick="event.stopPropagation();wantSame('${e.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.9 12L20 20l-4.1-1.1A8 8 0 1 1 12 4Z"/></svg><span class="lang-block" data-lang="en">${PT.en.want}</span><span class="lang-block" data-lang="ar" hidden>${PT.ar.want}</span></button></div>
+        </div>`;
   }
+  function wantSame(id){
+    const e = PORTFOLIO.find(x=>x.id===id); if(!e) return;
+    const t = currentLang==='ar'
+      ? `مرحباً بايسيفول كير، رأيت "${e.title}" في معرض أعمالكم وأرغب في نفس الخدمة لدراجتي.`
+      : `Hi Bicifull Care, I saw "${e.title}" in your portfolio and I'd like the same service for my bike.`;
+    window.open(waLink(currentLang, t), '_blank', 'noopener');
+  }
+  function applyLang(root){ root.querySelectorAll('.lang-block').forEach(el=>{ el.hidden = el.dataset.lang !== currentLang; }); }
+  const ALLCATS = {wash:[], level2:[], level3:[], other:[]};
+  function renderCards(){
+    Object.keys(ALLCATS).forEach(k=>ALLCATS[k]=[]);
+    PORTFOLIO.forEach(e => ALLCATS[e.category].push(e));
+    const sp = (en,ar)=>`<span class="lang-block" data-lang="en">${en}</span><span class="lang-block" data-lang="ar" hidden>${ar}</span>`;
+    document.getElementById('phero-stats').innerHTML = `
+      <div><span class="num">${PORTFOLIO.length}</span><span class="lbl">${sp(PT.en.bikes.replace('&','&amp;'),PT.ar.bikes)}</span></div>
+      <div><span class="num">${PORTFOLIO.reduce((a,e)=>a+e.media.length,0)}</span><span class="lbl">${sp(PT.en.media.replace('&','&amp;'),PT.ar.media)}</span></div>
+    `;
+    Object.keys(ALLCATS).forEach(cat => {
+      const list = ALLCATS[cat];
+      document.getElementById('count-' + cat).innerHTML = sp(PT.en.items(list.length), PT.ar.items(list.length));
+      const grid = document.getElementById('grid-' + cat);
+      grid.innerHTML = list.slice(0, MQ_MAX).map(cardHTML).join('');
+      makeMarquee(grid, 34);
+      const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      document.getElementById('seeall-' + cat).innerHTML = sp(PT.en.all(list.length), PT.ar.all(list.length)) + arrow;
+    });
+    document.getElementById('gmodal-want').innerHTML = sp(PT.en.wantG, PT.ar.wantG);
+  }
+  function openAll(cat){
+    const list = ALLCATS[cat];
+    document.getElementById('allm-title').innerHTML = `<span class="lang-block" data-lang="en">${catLabels[cat].en}</span><span class="lang-block" data-lang="ar" hidden>${catLabels[cat].ar}</span>`;
+    document.getElementById('allm-count').innerHTML = `<span class="lang-block" data-lang="en">${PT.en.items(list.length)}</span><span class="lang-block" data-lang="ar" hidden>${PT.ar.items(list.length)}</span>`;
+    document.getElementById('allm-grid').innerHTML = list.map(cardHTML).join('');
+    applyLang(document.getElementById('allm'));
+    document.getElementById('allm').classList.add('open');
+    document.body.classList.add('allm-lock');
+    document.querySelector('.allm-body').scrollTop = 0;
+  }
+  function closeAll(){ document.getElementById('allm').classList.remove('open'); document.body.classList.remove('allm-lock'); }
 
   function openGallery(id){
     currentGallery = PORTFOLIO.find(e => e.id === id);
@@ -554,6 +687,26 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
     entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add('in'); observer.unobserve(entry.target); } });
   }, {threshold:0, rootMargin:"0px 0px -5% 0px"});
 
+
+  /* sticky nav: offset + scroll spy */
+  (function(){
+    const tb = document.getElementById('topbar'), nav = document.getElementById('cat-nav');
+    function setTb(){ document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px'); }
+    setTb(); window.addEventListener('resize', setTb);
+    const pills = [...nav.querySelectorAll('.cat-pill')];
+    const secs = pills.map(a => document.getElementById('cat-' + a.dataset.cat));
+    function spy(){
+      const line = tb.offsetHeight + nav.offsetHeight + 40;
+      let cur = -1;
+      secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top <= line) cur = i; });
+      if(window.scrollY < 200) cur = -1;
+      pills.forEach((a,i)=>a.classList.toggle('active', i===cur));
+      if(cur>=0){ const a = pills[cur]; const nr = nav.getBoundingClientRect(), ar = a.getBoundingClientRect(); if(ar.left < nr.left || ar.right > nr.right){ nav.scrollTo({ left: nav.scrollLeft + (ar.left + ar.width/2) - (nr.left + nr.width/2), behavior:'smooth' }); } }
+    }
+    window.addEventListener('scroll', spy, { passive:true }); spy();
+  })();
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && !document.getElementById('gmodal').classList.contains('open')) closeAll(); });
+
   fetch('../portfolio-manifest.json').then(r => r.json()).then(data => {
     PORTFOLIO = data;
     renderCards();
@@ -562,5 +715,14 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   });
 </script>
 
+<!-- FEAT:START to-top-btn -->
+<button type="button" class="to-top" id="to-top" aria-label="Back to top / العودة للأعلى" title="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function(){var b=document.getElementById('to-top');if(!b)return;
+function t(){b.classList.toggle('show',window.scrollY>700);}
+window.addEventListener('scroll',t,{passive:true});t();
+b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();
+</script>
+<!-- FEAT:END to-top-btn -->
 </body>
 </html>

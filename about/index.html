@@ -193,6 +193,13 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<style>
+/* FEAT:START to-top */
+.to-top{position:fixed;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.88);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background .2s ease,border-color .2s ease;}
+.to-top.show{opacity:1;transform:none;pointer-events:auto;}
+.to-top:hover{background:var(--red);border-color:var(--red);}
+/* FEAT:END to-top */
+</style>
 </head>
 <body id="body">
 
@@ -469,5 +476,14 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
 
+<!-- FEAT:START to-top-btn -->
+<button type="button" class="to-top" id="to-top" aria-label="Back to top / العودة للأعلى" title="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function(){var b=document.getElementById('to-top');if(!b)return;
+function t(){b.classList.toggle('show',window.scrollY>700);}
+window.addEventListener('scroll',t,{passive:true});t();
+b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();
+</script>
+<!-- FEAT:END to-top-btn -->
 </body>
 </html>

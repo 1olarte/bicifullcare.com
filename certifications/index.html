@@ -158,7 +158,31 @@
     padding:13px;font-weight:600;font-size:14.5px;text-decoration:none;border-radius:2px;
   }
 </style>
-<!-- Meta Pixel Code -->
+
+<!-- UAE:START styles -->
+<style>
+  /* UAE identity layer (permanent). To remove it, delete every block between UAE:START and UAE:END. */
+  :root { --uae-green: #00732F; --uae-red: #FF0000; --uae-green-lt: #35c978;
+          --uae-flag: linear-gradient(90deg, #FF0000 0 12%, transparent 12%), linear-gradient(180deg, #00732F 0 33.4%, #FFFFFF 33.4% 66.7%, #000000 66.7% 100%); }
+  .topbar > :first-child { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .uae-flag { display: block; width: 22px; height: 15px; flex: 0 0 auto; border-radius: 1px; box-shadow: 0 0 0 .5px rgba(255,255,255,.28); }
+  .uae-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px;
+    background: rgba(0,0,0,.38); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    font: 600 11.5px/1 'Jost', 'Tajawal', sans-serif; letter-spacing: .06em; color: #fff; white-space: nowrap; }
+  body.lang-ar .uae-badge { letter-spacing: 0; font-family: 'Tajawal', sans-serif; font-size: 12px; }
+  html::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none; background: var(--uae-flag); }
+  footer { position: relative; }
+  footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--uae-flag); }
+  .uae-foot { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; font-size: 12px; color: var(--uae-green-lt); }
+  body.lang-ar .uae-foot { font-family: 'Tajawal', sans-serif; }
+  html.nd-on .uae-badge, html.nd-on .uae-foot { display: none; }   /* the National Day edition brings its own flag chip, strip and footer line */
+  html.nd-on::before { display: none; }
+  /* small screens: keep the header on one line (back link keeps its arrow; its label stays available to screen readers) */
+  @media (max-width: 480px) { .top-controls .back-link .lang-block, .top-controls .back-link #back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+  @media (max-width: 380px) { .uae-badge-text { display: none; } .uae-badge { padding: 4px 6px; } }
+  @media (max-width: 350px) { .top-controls { gap: 10px; } }
+</style>
+<!-- UAE:END --><!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -181,6 +205,9 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 <div class="topbar" id="topbar">
   <a class="brand" href="../">
     <img class="brand-logo" src="../images/logo.png" alt="Bicifull Care">
+<!-- UAE:START badge -->
+<span class="uae-badge" title="Proudly part of the UAE"><svg class="uae-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#000"/><rect x="7.5" width="22.5" height="6.67" fill="#00732F"/><rect x="7.5" y="6.67" width="22.5" height="6.66" fill="#fff"/><rect width="7.5" height="20" fill="#FF0000"/></svg><span class="uae-badge-text"><span class="lang-block" data-lang="en">UAE</span><span class="lang-block" data-lang="ar" hidden>الإمارات</span></span></span>
+<!-- UAE:END -->
   </a>
   <div class="top-controls">
     <a class="back-link" href="../">
@@ -276,7 +303,10 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
   <footer>
     <p class="lang-block" data-lang="en">Bicifull Care · Home service across Abu Dhabi. <span class="signature">Ride safe. Ride happy.</span></p>
     <p class="lang-block" data-lang="ar" hidden>بايسيفول كير · خدمة منزلية في جميع أنحاء أبوظبي. <span class="signature">اركب بأمان، اركب بسعادة.</span></p>
-  </footer>
+  
+<!-- UAE:START footer -->
+<p class="uae-foot"><svg class="uae-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#000"/><rect x="7.5" width="22.5" height="6.67" fill="#00732F"/><rect x="7.5" y="6.67" width="22.5" height="6.66" fill="#fff"/><rect width="7.5" height="20" fill="#FF0000"/></svg><span class="lang-block" data-lang="en">Proud to be part of the UAE · Abu Dhabi</span><span class="lang-block" data-lang="ar" hidden>فخورون بأننا جزء من الإمارات · أبوظبي</span></p>
+<!-- UAE:END --></footer>
 
 </div>
 

@@ -140,7 +140,7 @@ function rowToJob(r, local){
     conditions: r.conditions || {}, parts: r.parts || '', notes: r.notes || '', use: r.bike_use || 'normal',
     nextDate: r.next_date || '', reco: r.reco || '', value: r.value == null ? null : Number(r.value), showPrice: r.show_price !== false,
     media, photosBefore: media.cassetteBefore || [], photosAfter: [...(media.cassetteAfter || []), ...(media.ready || [])],
-    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status, igCaption: r.ig_caption || '',
+    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status, igCaption: r.ig_caption || '', igScheduledAt: r.ig_scheduled_at || '', igPublishedAt: r.ig_published_at || '', igPermalink: r.ig_permalink || '', igError: r.ig_error || '',
     sync: 'synced', cloud: { clientId: r.client_id, bikeId: r.bike_id }, cloudUpdated: r.updated_at,
   };
 }

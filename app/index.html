@@ -159,6 +159,7 @@
   .hintbox{background:#14202e;border:1px solid #2d4c6e;color:#bcd9ff;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:-4px 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;}
   .chosen{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:12px;margin-bottom:14px;}
   .chosen .grow{flex:1;min-width:0;}
+  a.tile{text-decoration:none;color:inherit;display:block;}
   .aibox{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;}
   .aibox .btn{flex:0 0 auto;margin:0;}
   .media-slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
@@ -351,7 +352,7 @@ function clientsFromJobs(){
 }
 
 /* ========================================================= router */
-const TITLES = { home: 'Home', clients: 'Clientes', upload: 'Upload', garage: 'Garage', calendar: 'Calendario' };
+const TITLES = { home: 'Home', clients: 'Clientes', upload: 'Upload', garage: 'Garage', calendar: 'Calendario', post: 'Post now' };
 let current = 'home';
 function go(v){
   if(v === 'more'){ openMore(); return; }
@@ -376,7 +377,7 @@ $('sheet').addEventListener('click', (e) => { const a = e.target.closest('[data-
 function openMore(){
   openSheet(`
     <h2 style="font-size:18px;margin-bottom:14px">Más</h2>
-    <button class="menu-item" data-act="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Post now<small>Publicar y programar en Instagram</small></span><span class="soon">En construcción</span></button>
+    <button class="menu-item" data-act="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Post now<small>Publicar y programar en Instagram</small></span></button>
     <button class="menu-item" data-act="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Shop<small>Pedidos de productos</small></span><span class="soon">Muy pronto</span></button>
     <button class="menu-item" data-act="cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/></svg><span>Nube<small>${window.Cloud && Cloud.session ? 'Conectado · sincronizar y copia de seguridad' : 'Conectar para usar el teléfono y el computador'}</small></span></button>
     <a class="menu-item" href="../admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>Panel /admin<small>Panel anterior (copias de seguridad locales y ajustes)</small></span></a>
@@ -384,13 +385,14 @@ function openMore(){
     <button class="menu-item" data-act="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bloquear</span></button>`);
 }
 const ACT = {
-  post(){ closeSheet(); openSheet(phaseCard('Post now · Instagram', 'Fase 6', 'Aquí verás qué servicios ya están publicados, cuáles faltan y cuáles están programados (1 post al día, entre 11 am y 5 pm), con descripciones al estilo de tus últimas 50 publicaciones.', ['Conectar la cuenta profesional de Instagram', 'Programación diaria automática', 'Descripciones generadas con IA'])); },
+  post(){ go('post'); },
   shop(){ closeSheet(); openSheet(`<div style="text-align:center;padding:30px 0 20px"><div style="font-size:40px">🛍️</div><h2 style="margin:10px 0 6px">Muy pronto</h2><p class="meta">Aquí verás los pedidos de productos y los datos de cada cliente.</p></div>`); },
   lock(){ sessionStorage.removeItem('bfc_unlocked'); closeSheet(); lockMode(); },
   cloud(){ closeSheet(); setTimeout(() => cloudSheet(), 50); },
   chpass(){ closeSheet(); setTimeout(recoverySheet, 50); },
   publish(a){ window.PUB && PUB.open(a.dataset.id); },
   caption(a){ window.AI && AI.caption(a.dataset.id); },
+  igpost(a){ window.IG && IG.open(a.dataset.id); },
   sync(){ closeSheet(); runSync(true); },
   async backup(){ try { toast('Preparando copia…'); const d = await Cloud.backup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `bicifull-nube-${todayISO()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); toast('Copia descargada'); if(current === 'home') go('home'); } catch(e){ toast(e.message || 'Error en la copia'); } },
   async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
@@ -463,6 +465,7 @@ function openJob(id){
       <button class="btn ghost" data-act="pdf" data-id="${esc(j.id)}">Descargar PDF</button>
       ${n ? `<button class="btn ghost" data-act="wa" data-n="${n}" data-t="${esc(thanksMsg(j))}">WhatsApp + reseña</button>` : ''}
       <button class="btn ghost" data-act="edit" data-id="${esc(j.id)}">Editar</button>
+      ${j.ig === 'no' ? '' : `<button class="btn ghost" data-act="igpost" data-id="${esc(j.id)}">${j.ig === 'done' ? 'Ver en Instagram' : ['scheduled', 'processing', 'error'].includes(j.ig) ? 'Instagram: programado' : 'Programar en Instagram'}</button>`}
       <button class="btn ghost" data-act="caption" data-id="${esc(j.id)}">✨ Texto para Instagram</button>
       ${j.web !== 'done' ? `<button class="btn ghost" data-act="publish" data-id="${esc(j.id)}">Publicar en la web</button>` : ''}
     </div>
@@ -672,7 +675,7 @@ RENDER.upload = () => {
   <div class="sec">5 · Publicar</div>
   <label class="switch">Subir al portafolio de la web<input type="checkbox" id="u-web" ${j ? (j.web === 'no' ? '' : 'checked') : 'checked'}></label>
   <label class="switch">Dejar pendiente para Instagram<input type="checkbox" id="u-ig" ${j ? (j.ig === 'no' ? '' : 'checked') : 'checked'}></label>
-  <div class="meta">El servicio se sube a la nube al guardar. Luego, desde el servicio, puedes publicarlo en la web y pedir a la IA el texto para Instagram.</div>
+  <div class="meta">El servicio se sube a la nube al guardar. Luego, desde el servicio, puedes publicarlo en la web y programarlo en Instagram (Más → Post now).</div>
 
   <div class="savebar"><button class="btn ghost" type="button" id="u-save">Guardar</button><button class="btn" type="button" id="u-save-pdf">Guardar + invoice</button></div>`;
 };
@@ -825,7 +828,7 @@ AFTER.upload = () => {
       media, photosBefore: media.cassetteBefore, photosAfter: [...media.cassetteAfter, ...media.ready],
       nextDismissed: j ? !!j.nextDismissed : false,
       web: $('u-web').checked ? ((j && j.web === 'done') ? 'done' : 'pending') : 'no',
-      ig:  $('u-ig').checked  ? ((j && j.ig === 'done') ? 'done' : 'pending') : 'no',
+      ig:  (j && ['scheduled', 'processing', 'done', 'error'].includes(j.ig)) ? j.ig : ($('u-ig').checked ? 'pending' : 'no'),
       sync: 'pending',
     };
     const btns = [$('u-save'), $('u-save-pdf')]; btns.forEach(b => b.disabled = true);
@@ -986,5 +989,6 @@ if('serviceWorker' in navigator) addEventListener('load', () => navigator.servic
 <script src="calendar.js"></script>
 <script src="publish.js"></script>
 <script src="ai.js"></script>
+<script src="insta.js"></script>
 </body>
 </html>

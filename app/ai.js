@@ -63,5 +63,5 @@ function caption(id){
   if(!j.igCaption) gen();
 }
 
-window.AI = { detectBike, caption };
+window.AI = { detectBike, caption, write: writeCaption };
 })();

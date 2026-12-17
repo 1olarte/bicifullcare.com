@@ -104,9 +104,9 @@ async function refresh(){
 function connectSheet(){
   openSheet(`<h2 style="font-size:19px;margin-bottom:6px">Conectar Instagram</h2>
     <ol class="meta" style="margin:0 0 14px;padding-left:18px;line-height:1.6">
-      <li>En <b>developers.facebook.com</b> crea una app: tipo <b>Business</b>, y agrega el producto <b>Instagram</b>.</li>
-      <li>Entra a <b>API setup with Instagram login</b> → <b>Generate access tokens</b> → <b>Add account</b> e inicia sesión con la cuenta del negocio.</li>
-      <li>Toca <b>Generate token</b>, cópialo y pégalo aquí abajo. Se guarda solo en tu nube, nunca en el chat.</li></ol>
+      <li>Abre <b>developers.facebook.com</b> → <b>Bicifull App</b> → Use cases → Customize → <b>API setup with Unified login</b>.</li>
+      <li>En <b>2. Generate access tokens</b>, junto a <b>bicifullcare</b>, toca <b>Generate token</b> y cópialo.</li>
+      <li>Pégalo aquí abajo. Se guarda solo en tu nube, nunca en el chat.</li></ol>
     <div class="f"><label>Token de acceso</label><input id="ig-token" type="password" autocomplete="off" placeholder="IGAA…"></div>
     <div class="err" id="ig-err"></div>
     <button class="btn wide" id="ig-go">Conectar</button>`);

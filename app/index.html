@@ -366,7 +366,7 @@ $('nav').addEventListener('click', (e) => { const b = e.target.closest('button')
 $('btn-more-top').addEventListener('click', openMore);
 
 /* ========================================================= sheet */
-function openSheet(html){ $('sheet-body').innerHTML = html; $('scrim').classList.add('show'); $('sheet').classList.add('show'); }
+function openSheet(html){ $('sheet-body').onclick = null; $('sheet-body').innerHTML = html; $('scrim').classList.add('show'); $('sheet').classList.add('show'); }
 function closeSheet(){ $('scrim').classList.remove('show'); $('sheet').classList.remove('show'); }
 $('scrim').addEventListener('click', closeSheet);
 $('sheet').addEventListener('click', (e) => { const a = e.target.closest('[data-act]'); if(a) ACT[a.dataset.act]?.(a); });
@@ -386,6 +386,7 @@ const ACT = {
   shop(){ closeSheet(); openSheet(`<div style="text-align:center;padding:30px 0 20px"><div style="font-size:40px">🛍️</div><h2 style="margin:10px 0 6px">Muy pronto</h2><p class="meta">Aquí verás los pedidos de productos y los datos de cada cliente.</p></div>`); },
   lock(){ sessionStorage.removeItem('bfc_unlocked'); closeSheet(); lockMode(); },
   cloud(){ closeSheet(); setTimeout(() => cloudSheet(), 50); },
+  chpass(){ closeSheet(); setTimeout(recoverySheet, 50); },
   sync(){ closeSheet(); runSync(true); },
   async backup(){ try { toast('Preparando copia…'); const d = await Cloud.backup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `bicifull-nube-${todayISO()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); toast('Copia descargada'); if(current === 'home') go('home'); } catch(e){ toast(e.message || 'Error en la copia'); } },
   async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
@@ -499,6 +500,7 @@ async function runSync(manual){
   try {
     const r = await Cloud.sync({ jobs: JOBS, put: dbPut, waNumber, bikeLabel: bikeStr, onProgress: manual ? toast : null });
     await reloadJobs();
+    if(window.CAL){ const ra = await CAL.sync(); r.pushed += ra.pushed; r.pulled += ra.pulled; }
     if(manual || r.pushed || r.pulled) toast(`Nube al día · ${r.pushed} subidos · ${r.pulled} recibidos${r.failed ? ` · ${r.failed} con error` : ''}`);
     if(r.skipped) setTimeout(() => toast(`${r.skipped} video(s) de más de 50 MB quedaron solo en el teléfono`), 2600);
     if(r.pushed || r.pulled) rerender();
@@ -508,7 +510,7 @@ const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => r
 addEventListener('online', syncSoon);
 function rerender(){ if(!$('sheet').classList.contains('show') && current !== 'upload') go(current); }
 function recoverySheet(){
-  openSheet(`<h2 style="font-size:18px;margin-bottom:6px">Nueva contraseña de la nube</h2>
+  openSheet(`<h2 style="font-size:18px;margin-bottom:6px">Nueva contraseña de la nube</h2><p class="meta" style="margin:0 0 12px">Úsala con ${esc(Cloud.email || "tu correo")} para entrar desde el teléfono.</p>
     <form id="rc-form"><div class="f"><label>Nueva contraseña (mínimo 8)</label><input id="rc-pass" type="password" autocomplete="new-password" minlength="8" required></div>
     <button class="btn wide" type="submit">Guardar contraseña</button><div class="err" id="rc-err"></div></form>`);
   $('rc-form').addEventListener('submit', async (e) => {
@@ -524,6 +526,7 @@ function cloudSheet(msg){
       <div class="meta" style="margin-bottom:14px">Conectado como <b>${esc(Cloud.email)}</b><br>Última sincronización: ${last ? esc(new Date(last).toLocaleString('es')) : 'nunca'}<br>Última copia de seguridad: ${lastB ? esc(new Date(lastB).toLocaleDateString('es')) : 'nunca'}</div>
       ${msg ? `<div class="hintbox" style="margin:0 0 14px">${msg}</div>` : ''}
       <button class="menu-item" data-act="sync"><span>Sincronizar ahora<small>Sube lo pendiente y baja lo nuevo</small></span></button>
+      <button class="menu-item" data-act="chpass"><span>Cambiar contraseña<small>Sin correo, porque ya tienes la sesión abierta</small></span></button>
       <button class="menu-item" data-act="backup"><span>Copia de seguridad<small>Descarga todo (clientes, bicis, servicios) en un archivo</small></span></button>
       <button class="menu-item" data-act="signout"><span>Cerrar sesión de la nube<small>Los datos siguen en este dispositivo</small></span></button>`);
     return;
@@ -961,5 +964,6 @@ function enterApp(){
 })();
 if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {}));
 </script>
+<script src="calendar.js"></script>
 </body>
 </html>

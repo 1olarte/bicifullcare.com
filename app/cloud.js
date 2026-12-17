@@ -175,6 +175,44 @@ async function sync({ jobs, put, waNumber, bikeLabel, onProgress }){
   try { return await syncing; } finally { syncing = null; }
 }
 
+/* ---------- appointments (calendar) ---------- */
+async function ensureClient(a, waNumber){
+  const phoneNorm = waNumber(a.phone) || null;
+  const row = { name: a.clientName || 'Sin nombre', phone: a.phone || null, phone_norm: phoneNorm };
+  if(a.location) row.location = a.location;
+  if(phoneNorm){ const { data, error } = await sb.from('clients').upsert(row, { onConflict: 'phone_norm' }).select('id').single(); if(error) throw error; return data.id; }
+  const { data, error } = await sb.from('clients').insert(row).select('id').single(); if(error) throw error; return data.id;
+}
+const localDT = (iso) => { if(!iso) return ''; const d = new Date(iso), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function syncAppts({ appts, put, waNumber }){
+  if(!session || !(await isAdmin())) return { pushed: 0, pulled: 0 };
+  let pushed = 0, pulled = 0;
+  for(const a of appts.filter(x => x.sync !== 'synced')){
+    try {
+      const clientId = a.clientId || await ensureClient(a, waNumber);
+      const row = { id: a.id, client_id: clientId, level: a.level, service_name: a.serviceName || null, starts_at: a.startsAt ? new Date(a.startsAt).toISOString() : null,
+        duration_min: a.durationMin || null, location: a.location || null, status: a.status, notes: a.notes || null, confirmed_at: a.confirmedAt || null, from_service_id: a.fromJobId || null };
+      let res = await sb.from('appointments').upsert(row).select('updated_at').single();
+      if(res.error && /foreign key/i.test(res.error.message)){ row.from_service_id = null; res = await sb.from('appointments').upsert(row).select('updated_at').single(); }
+      if(res.error) throw res.error;
+      a.clientId = clientId; a.sync = 'synced'; a.cloudUpdated = res.data.updated_at; await put(a); pushed++;
+    } catch(e){ console.error('appt push', a.id, e); }
+  }
+  const { data, error } = await sb.from('appointments').select('*, clients(name,phone,location)').order('starts_at', { ascending: true });
+  if(error) throw error;
+  const byId = new Map(appts.map(a => [a.id, a]));
+  for(const r of data){
+    const l = byId.get(r.id);
+    if(l && (l.sync !== 'synced' || l.cloudUpdated === r.updated_at)) continue;
+    await put({ id: r.id, clientId: r.client_id, clientName: r.clients?.name || '', phone: r.clients?.phone || '', location: r.location || r.clients?.location || '',
+      level: r.level || 'wash', serviceName: r.service_name || '', startsAt: localDT(r.starts_at), durationMin: r.duration_min || 60, status: r.status,
+      notes: r.notes || '', confirmedAt: r.confirmed_at, fromJobId: r.from_service_id || (l && l.fromJobId) || null, bikeLabel: (l && l.bikeLabel) || '',
+      sync: 'synced', cloudUpdated: r.updated_at });
+    pulled++;
+  }
+  return { pushed, pulled };
+}
+
 /* ---------- photo data for the PDF ---------- */
 async function ensureData(m){
   if(!m || m.d || !m.path) return m;
@@ -196,7 +234,7 @@ async function backup(){
 }
 
 window.Cloud = {
-  init, signIn, signUp, signOut, resetPassword, updatePassword, get recovery(){ return recovery; }, isAdmin, sync, urlFor, signedUrls, ensureData, backup,
+  init, signIn, signUp, signOut, syncAppts, resetPassword, updatePassword, get recovery(){ return recovery; }, isAdmin, sync, urlFor, signedUrls, ensureData, backup,
   get session(){ return session; }, get email(){ return session?.user?.email || ''; }, get busy(){ return !!syncing; },
   MAX_UPLOAD,
 };

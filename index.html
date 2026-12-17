@@ -144,7 +144,7 @@
   .hero h1{font-size:48px;line-height:1.02;font-weight:600;color:#fff;letter-spacing:-.01em;}
   .hero .hl{color:var(--red);font-style:normal;}
   .hero p.sub{color:rgba(255,255,255,.78);font-size:16px;line-height:1.6;margin-top:16px;max-width:40ch;font-weight:400;}
-  .hero-ctas{margin-top:28px;}
+  .hero-ctas{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;}
   .btn{
     display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:14.5px;
     padding:14px 26px;text-decoration:none;border:none;cursor:pointer;border-radius:2px;
@@ -453,7 +453,6 @@ src="https://www.facebook.com/tr?id=1574384623528579&ev=PageView&noscript=1"
 
 <style>
 /* FEAT:START home-css */
-.hero{height:auto;min-height:100svh;max-height:none;padding-top:84px;}
 .hero-media-dark{background:radial-gradient(110% 70% at 85% 0%,rgba(226,19,19,.20),transparent 58%),radial-gradient(90% 60% at 0% 100%,rgba(226,19,19,.08),transparent 60%),linear-gradient(180deg,#151515 0%,#0b0b0b 100%);}
 .hero-strip{position:relative;z-index:2;margin-bottom:22px;}
 .hs-label{padding:0 24px;max-width:720px;margin:0 auto 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-dim);font-weight:600;}
@@ -529,6 +528,29 @@ body.lang-ar .tier-more svg{transform:scaleX(-1);}
 body.svc-lock{overflow:hidden;}
 /* FEAT:END home-css */
 </style>
+
+<style>
+/* FEAT:START conv-css */
+.why-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+.why-card{border:1px solid var(--line);border-radius:6px;padding:20px 20px 18px;background:#101010;}
+.why-ic{width:42px;height:42px;border-radius:50%;background:rgba(226,19,19,.12);color:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.why-card h3{font-size:18px;font-weight:600;color:#fff;margin-bottom:6px;}
+.why-card p{font-size:14px;color:var(--fg-dim);line-height:1.6;}
+@media(min-width:560px){.why-grid{grid-template-columns:1fr 1fr;}}
+.steps{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-direction:column;gap:18px;}
+.steps li{display:flex;gap:16px;align-items:flex-start;}
+.step-n{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--red);color:var(--red);font-family:'Jost',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.steps h3{font-size:17px;font-weight:600;color:#fff;margin-bottom:4px;}
+.steps p{font-size:14px;color:var(--fg-dim);line-height:1.6;}
+.how-cta{display:inline-flex;}
+.work-mq{margin:0 -24px 22px;}
+.final-cta{text-align:center;padding:54px 22px;margin:10px 0 40px;border:1px solid rgba(226,19,19,.35);border-radius:8px;background:radial-gradient(120% 100% at 50% 0%,rgba(226,19,19,.16),transparent 70%),#0e0e0e;}
+.final-cta h2{font-size:28px;font-weight:600;color:#fff;letter-spacing:-.01em;}
+.final-cta p{color:var(--fg-dim);font-size:15px;margin:10px auto 0;max-width:40ch;line-height:1.6;}
+.final-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
+@media(max-width:720px){.hero{padding-bottom:84px;}}
+/* FEAT:END conv-css */
+</style>
 </head>
 <body id="body">
 <!-- ND:START sprite -->
@@ -591,14 +613,8 @@ body.svc-lock{overflow:hidden;}
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-media hero-media-dark" aria-hidden="true"></div>
+  <div class="hero-media"><img src="images/hero.jpg" alt="Bicifull Care bike service in Abu Dhabi"></div>
   <div class="hero-scrim"></div>
-  <!-- FEAT:START hero-strip -->
-  <div class="hero-strip">
-    <div class="hs-label"><span class="lang-block" data-lang="en">Real bikes we've serviced &middot; tap one to see the service</span><span class="lang-block" data-lang="ar" hidden>دراجات حقيقية قمنا بخدمتها &middot; اضغط لعرض الخدمة</span></div>
-    <div class="mq" id="hero-mq" aria-label="Serviced bikes"></div>
-  </div>
-  <!-- FEAT:END hero-strip -->
   <div class="hero-content">
 <!-- ND:START hero-banner -->
 <div class="nd-hero-banner" role="note">
@@ -622,11 +638,14 @@ body.svc-lock{overflow:hidden;}
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.9 12L20 20l-4.1-1.1A8 8 0 1 1 12 4Zm-3.4 4.3c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.1 1.8 2.9 4.5 4 2.2.9 2.7.8 3.2.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.1-1.3-.1-.1-.3-.2-.5-.3-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.5-1.9-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.2-.5.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4Z"/></svg>
         <span id="hero-wa-label">Message on WhatsApp</span>
       </a>
+      <a class="btn btn-outline" href="#services"><span class="lang-block" data-lang="en">See services &amp; prices</span><span class="lang-block" data-lang="ar" hidden>الخدمات والأسعار</span></a>
     </div>
     <div class="mini-badges">
       <span class="lang-block" data-lang="en"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> Home service, no extra cost</span>
       <span class="lang-block" data-lang="ar" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> خدمة منزلية بدون رسوم إضافية</span>
       <span class="lang-block" data-lang="en"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> All across Abu Dhabi</span>
+      <span class="lang-block" data-lang="en"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> Prices from 85 AED</span>
+      <span class="lang-block" data-lang="ar" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> أسعار تبدأ من 85 درهم</span>
       <span class="lang-block" data-lang="ar" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg> في جميع أنحاء أبوظبي</span>
     </div>
   </div>
@@ -645,6 +664,21 @@ body.svc-lock{overflow:hidden;}
     <div><span class="num">100%</span><span class="lbl"><span class="lang-block" data-lang="en">Home service</span><span class="lang-block" data-lang="ar" hidden>خدمة منزلية</span></span></div>
   </div>
 
+<!-- FEAT:START why -->
+  <section class="block why-block" id="why">
+    <div class="section-head reveal">
+      <span class="section-eyebrow"><span class="lang-block" data-lang="en">Why Bicifull Care</span><span class="lang-block" data-lang="ar" hidden>لماذا بايسيفول كير</span></span>
+      <h2><span class="lang-block" data-lang="en">Why riders choose us</span><span class="lang-block" data-lang="ar" hidden>لماذا يختارنا الراكبون</span></h2>
+    </div>
+    <div class="why-grid reveal">
+      <div class="why-card"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><h3><span class="lang-block" data-lang="en">We come to you</span><span class="lang-block" data-lang="ar" hidden>نأتي إليك</span></h3><p><span class="lang-block" data-lang="en">Home service across Abu Dhabi at no extra cost. You never leave the house.</span><span class="lang-block" data-lang="ar" hidden>خدمة منزلية في جميع أنحاء أبوظبي بدون رسوم إضافية. لا داعي لمغادرة المنزل.</span></p></div>
+      <div class="why-card"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg></div><h3><span class="lang-block" data-lang="en">Certified mechanic</span><span class="lang-block" data-lang="ar" hidden>ميكانيكي معتمد</span></h3><p><span class="lang-block" data-lang="en">45+ certifications from Shimano T.E.C., Park Tool School, CIMA and AIMPB.</span><span class="lang-block" data-lang="ar" hidden>أكثر من 45 شهادة من Shimano T.E.C. وPark Tool School وCIMA وAIMPB.</span></p></div>
+      <div class="why-card"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><h3><span class="lang-block" data-lang="en">Clear prices</span><span class="lang-block" data-lang="ar" hidden>أسعار واضحة</span></h3><p><span class="lang-block" data-lang="en">Service prices are listed upfront, starting from 85 AED.</span><span class="lang-block" data-lang="ar" hidden>أسعار الخدمات معروضة مسبقاً وتبدأ من 85 درهم.</span></p></div>
+      <div class="why-card"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17l4-8h6l2 8M10 9L8 6H6"/></svg></div><h3><span class="lang-block" data-lang="en">Race-level bikes</span><span class="lang-block" data-lang="ar" hidden>دراجات عالية المستوى</span></h3><p><span class="lang-block" data-lang="en">Experience with Pinarello, Colnago, Trek, S-Works, Canyon and electronic groupsets.</span><span class="lang-block" data-lang="ar" hidden>خبرة مع Pinarello وColnago وTrek وS-Works وCanyon وأنظمة نقل الحركة الإلكترونية.</span></p></div>
+    </div>
+  </section>
+  <hr class="divider">
+  <!-- FEAT:END why -->
   <!-- SERVICES -->
   <section class="block" id="services">
     <div class="section-head reveal">
@@ -788,9 +822,36 @@ body.svc-lock{overflow:hidden;}
     </div>
   </section>
 
+<!-- FEAT:START how -->
   <hr class="divider">
+  <section class="block" id="how">
+    <div class="section-head reveal">
+      <span class="section-eyebrow"><span class="lang-block" data-lang="en">How it works</span><span class="lang-block" data-lang="ar" hidden>كيف نعمل</span></span>
+      <h2><span class="lang-block" data-lang="en">Three simple steps</span><span class="lang-block" data-lang="ar" hidden>ثلاث خطوات بسيطة</span></h2>
+    </div>
+    <ol class="steps reveal">
+      <li><span class="step-n">1</span><div><h3><span class="lang-block" data-lang="en">Choose your service</span><span class="lang-block" data-lang="ar" hidden>اختر الخدمة</span></h3><p><span class="lang-block" data-lang="en">Pick the level that fits your bike, or tell us what it needs.</span><span class="lang-block" data-lang="ar" hidden>اختر المستوى المناسب لدراجتك أو أخبرنا بما تحتاجه.</span></p></div></li>
+      <li><span class="step-n">2</span><div><h3><span class="lang-block" data-lang="en">Set the day and place</span><span class="lang-block" data-lang="ar" hidden>حدد اليوم والمكان</span></h3><p><span class="lang-block" data-lang="en">We confirm your slot on WhatsApp and come to the address you choose.</span><span class="lang-block" data-lang="ar" hidden>نؤكد موعدك عبر واتساب ونأتي إلى العنوان الذي تختاره.</span></p></div></li>
+      <li><span class="step-n">3</span><div><h3><span class="lang-block" data-lang="en">We service it at your door</span><span class="lang-block" data-lang="ar" hidden>نخدم دراجتك عند بابك</span></h3><p><span class="lang-block" data-lang="en">Your bike is ready to ride without you leaving home.</span><span class="lang-block" data-lang="ar" hidden>تصبح دراجتك جاهزة للركوب دون أن تغادر منزلك.</span></p></div></li>
+    </ol>
+    <a class="btn btn-primary how-cta" data-wa="1" target="_blank" rel="noopener"><span class="wa-lbl">Message on WhatsApp</span></a>
+  </section>
+  <!-- FEAT:END how -->
+    <hr class="divider">
 
-  <!-- CERTIFICATIONS -->
+<!-- FEAT:START work -->
+  <section class="block" id="work">
+    <div class="section-head reveal">
+      <span class="section-eyebrow"><span class="lang-block" data-lang="en">Real work</span><span class="lang-block" data-lang="ar" hidden>أعمالنا</span></span>
+      <h2><span class="lang-block" data-lang="en">Real bikes. Real work.</span><span class="lang-block" data-lang="ar" hidden>دراجات حقيقية. عمل حقيقي.</span></h2>
+      <p><span class="lang-block" data-lang="en">100+ bikes serviced across Abu Dhabi. Tap any bike to see the service.</span><span class="lang-block" data-lang="ar" hidden>أكثر من 100 دراجة تمت صيانتها في أبوظبي. اضغط على أي دراجة لترى الخدمة.</span></p>
+    </div>
+    <div class="mq work-mq" id="hero-mq" aria-label="Serviced bikes"></div>
+    <a href="portfolio/" class="btn btn-outline-full"><span class="lang-block" data-lang="en">View full portfolio</span><span class="lang-block" data-lang="ar" hidden>عرض المعرض الكامل</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </section>
+  <hr class="divider">
+  <!-- FEAT:END work -->
+    <!-- CERTIFICATIONS -->
   <section class="block" id="certifications">
     <div class="section-head reveal">
       <span class="section-eyebrow lang-block" data-lang="en">Credentials</span>
@@ -932,6 +993,16 @@ body.svc-lock{overflow:hidden;}
   <hr class="divider">
 
   
+<!-- FEAT:START final-cta -->
+  <section class="final-cta reveal" id="book">
+    <h2><span class="lang-block" data-lang="en">Ready for a smoother ride?</span><span class="lang-block" data-lang="ar" hidden>جاهز لتجربة أكثر سلاسة؟</span></h2>
+    <p><span class="lang-block" data-lang="en">Message us on WhatsApp. We confirm your day and come to you.</span><span class="lang-block" data-lang="ar" hidden>راسلنا عبر واتساب. نؤكد موعدك ونأتي إليك.</span></p>
+    <div class="final-btns">
+      <a class="btn btn-primary" data-wa="1" target="_blank" rel="noopener"><span class="wa-lbl">Message on WhatsApp</span></a>
+      <a class="btn btn-outline" data-call="1"><span class="call-lbl">Call now</span></a>
+    </div>
+  </section>
+  <!-- FEAT:END final-cta -->
 <!-- UAE:START band -->
 <section class="uae-band reveal" id="uae" aria-labelledby="uae-title">
     <svg class="uae-sky" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -1037,6 +1108,8 @@ body.svc-lock{overflow:hidden;}
     document.getElementById('call-label').textContent = ctaText[lang].call;
     document.getElementById('hero-wa').href = waLink(lang);
     document.getElementById('hero-wa-label').textContent = ctaText[lang].wa;
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = waLink(lang); const l = a.querySelector('.wa-lbl'); if(l) l.textContent = ctaText[lang].wa; });
+    document.querySelectorAll('[data-call]').forEach(a => { a.href = `tel:${CALL_NUMBER}`; const l = a.querySelector('.call-lbl'); if(l) l.textContent = ctaText[lang].call; });
     document.getElementById('drawer-wa').href = waLink(lang);
     document.getElementById('drawer-wa-label').textContent = ctaText[lang].wa;
 
@@ -1183,7 +1256,11 @@ body.svc-lock{overflow:hidden;}
 
 
   /* ---------- Availability: fully booked periods (edit or add ranges here) ---------- */
-  const BOOKED_RANGES = [ { from: '2026-12-15', to: '2026-12-18' } ];
+  /* kind:'booked' = fully booked; kind:'closed' = year-end break (notice shows `notice` days before). */
+  const BOOKED_RANGES = [
+    { from: '2026-12-15', to: '2026-12-18', kind: 'booked' },
+    { from: '2026-12-24', to: '2027-01-03', kind: 'closed', notice: 14 }
+  ];
   function localISO(d){ const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
   function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
   function activeBooked(){ const t = localISO(new Date()); return BOOKED_RANGES.filter(r => r.to >= t); }
@@ -1195,20 +1272,32 @@ body.svc-lock{overflow:hidden;}
   }
   function renderAvailability(){
     const box = document.getElementById('avail-note'), hint = document.getElementById('f-date-hint');
-    const act = activeBooked(), L = currentLang;
+    const t = localISO(new Date()), L = currentLang, act = activeBooked();
     const fmt = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(L === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { day:'numeric', month:'short' });
+    const fmtW = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(L === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { weekday:'long', day:'numeric', month:'short' });
     if(box){
-      if(!act.length){ box.hidden = true; }
+      const cur = act.find(r => t >= r.from);
+      const soon = act.find(r => r.kind === 'closed' && t < r.from && t >= addDaysISO(r.from, -(r.notice || 10)));
+      const r = cur || soon;
+      if(!r){ box.hidden = true; }
       else {
-        const r = act[0], open = fmt(addDaysISO(r.to, 1));
-        document.getElementById('avail-text').textContent = L === 'ar'
-          ? `جدولنا محجوز بالكامل من ${fmt(r.from)} إلى ${fmt(r.to)}. تفتح الحجوزات من ${open}. راسلنا لحجز موعدك.`
-          : `Fully booked ${fmt(r.from)} to ${fmt(r.to)}. Bookings reopen ${open}. Message us to reserve your slot.`;
+        const open = addDaysISO(r.to, 1);
+        let txt;
+        if(r.kind === 'closed' && cur) txt = L === 'ar'
+          ? `نحن في إجازة نهاية العام (${fmt(r.from)} إلى ${fmt(r.to)}). نعود ${fmtW(open)}. راسلنا لحجز موعدك.`
+          : `We're on our year-end break (${fmt(r.from)} to ${fmt(r.to)}). Back ${fmtW(open)}. Message us to reserve your slot.`;
+        else if(r.kind === 'closed') txt = L === 'ar'
+          ? `آخر يوم خدمة هذا العام: ${fmtW(addDaysISO(r.from, -1))}. نعود ${fmtW(open)}. راسلنا لتحجز قبل الإجازة.`
+          : `Last service day of the year: ${fmtW(addDaysISO(r.from, -1))}. We're back ${fmtW(open)}. Message us to book before the break.`;
+        else txt = L === 'ar'
+          ? `جدولنا محجوز بالكامل من ${fmt(r.from)} إلى ${fmt(r.to)}. تفتح الحجوزات من ${fmt(open)}. راسلنا لحجز موعدك.`
+          : `Fully booked ${fmt(r.from)} to ${fmt(r.to)}. Bookings reopen ${fmt(open)}. Message us to reserve your slot.`;
+        document.getElementById('avail-text').textContent = txt;
         box.hidden = false;
       }
     }
     if(hint){
-      if(isBooked(localISO(new Date()))){
+      if(isBooked(t)){
         hint.textContent = L === 'ar' ? `أقرب موعد متاح: ${fmt(firstAvailableISO())}` : `Earliest available date: ${fmt(firstAvailableISO())}`;
         hint.hidden = false;
       } else hint.hidden = true;

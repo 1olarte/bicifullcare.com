@@ -1,0 +1,10 @@
+{
+  "account": "bicifullcare",
+  "ig_user_id": "",
+  "graph_host": "graph.facebook.com",
+  "api_version": "v23.0",
+  "timezone": "Asia/Dubai",
+  "slots": {"manana": "10:30", "tarde": "16:30"},
+  "size": [1080, 1350],
+  "public_base_url": "https://bicifullcare.com"
+}

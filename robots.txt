@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /instagram/
+Disallow: /tools/
 
 Sitemap: https://bicifullcare.com/sitemap.xml

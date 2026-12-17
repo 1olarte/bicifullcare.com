@@ -1,10 +1,13 @@
-// Instagram (API with Instagram Login, no Facebook page needed) for the private app.
+// Instagram for the private app. No Facebook page needed. Works with both token kinds:
+//   - Instagram Login tokens (IGAA…, graph.instagram.com, 60 days, refreshed weekly)
+//   - Unified Login / business system-user tokens (graph.facebook.com, never expire)
 // Actions from the app (admin JWT): connect, status, recent, schedule, unschedule, publish.
 // Action "run" comes from pg_cron every 10 minutes (x-cron-secret header): refreshes the token,
 // finishes posts still processing and publishes the scheduled ones that are due (max 1 per Dubai day).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const GRAPH = "https://graph.instagram.com/v26.0";
+const HOSTS = { instagram: "https://graph.instagram.com/v26.0", facebook: "https://graph.facebook.com/v26.0" } as const;
+type Host = keyof typeof HOSTS;
 const TZ_OFFSET_H = 4; // Abu Dhabi (UTC+4, no DST)
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -16,18 +19,21 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const dubaiDay = (d: Date) => new Date(d.getTime() + TZ_OFFSET_H * 3600e3).toISOString().slice(0, 10);
 
-type Acct = { token: string; ig_user_id: string; username: string | null; token_refreshed_at: string; cron_secret: string };
+type Acct = { token: string; ig_user_id: string; username: string | null; token_refreshed_at: string; cron_secret: string; host: Host };
 type Item = { path: string; kind: "photo" | "video" };
 
-async function ig(path: string, token: string, params: Record<string, string> = {}, method = "GET") {
+let HOST: Host = "instagram";
+async function ig(path: string, token: string, params: Record<string, string> = {}, method = "GET", host: Host = HOST) {
   const q = new URLSearchParams({ ...params, access_token: token });
-  const r = method === "GET" ? await fetch(`${GRAPH}${path}?${q}`) : await fetch(`${GRAPH}${path}`, { method, body: q });
+  const base = HOSTS[host];
+  const r = method === "GET" ? await fetch(`${base}${path}?${q}`) : await fetch(`${base}${path}`, { method, body: q });
   const body = await r.json().catch(() => ({}));
   if (!r.ok || body.error) throw new Error(`Instagram: ${body.error?.error_user_msg || body.error?.message || r.status}`);
   return body;
 }
 async function account(): Promise<Acct | null> {
   const { data } = await admin.from("ig_account").select("*").eq("id", 1).maybeSingle();
+  if (data) HOST = (data as Acct).host || "instagram";
   return data as Acct | null;
 }
 async function signed(path: string) {
@@ -92,7 +98,7 @@ async function publishedToday() {
 async function run(a: Acct) {
   const out: Record<string, unknown> = {};
   // Long-lived tokens last 60 days; refresh weekly.
-  if (Date.now() - new Date(a.token_refreshed_at).getTime() > 7 * 86400e3) {
+  if (a.host === "instagram" && Date.now() - new Date(a.token_refreshed_at).getTime() > 7 * 86400e3) {
     try {
       const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${a.token}`).then((x) => x.json());
       if (r.access_token) { await admin.from("ig_account").update({ token: r.access_token, token_refreshed_at: new Date().toISOString() }).eq("id", 1); a.token = r.access_token; out.refreshed = true; }
@@ -136,11 +142,23 @@ Deno.serve(async (req) => {
       case "connect": {
         const token = String(body.token || "").trim();
         if (!token) return json({ error: "Falta el token" }, 400);
-        const me = await ig("/me", token, { fields: "user_id,username,account_type" });
-        const row = { id: 1, token, ig_user_id: String(me.user_id || me.id), username: me.username, token_refreshed_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        let host: Host = "instagram", igId = "", username = "";
+        try {
+          const me = await ig("/me", token, { fields: "user_id,username", }, "GET", "instagram");
+          igId = String(me.user_id || me.id); username = me.username;
+        } catch (_) {
+          // Unified Login / system-user token: find the Instagram account it was granted.
+          host = "facebook";
+          const dbg = await ig("/debug_token", token, { input_token: token }, "GET", "facebook");
+          const scopes = (dbg.data?.granular_scopes || []) as { scope: string; target_ids?: string[] }[];
+          igId = (scopes.find((x) => x.scope === "instagram_content_publish")?.target_ids || scopes.find((x) => x.scope === "instagram_basic")?.target_ids || [])[0] || String(body.igUserId || "");
+          if (!igId) throw new Error("El token no tiene acceso a ninguna cuenta de Instagram");
+          username = (await ig(`/${igId}`, token, { fields: "username" }, "GET", "facebook")).username;
+        }
+        const row = { id: 1, token, host, ig_user_id: igId, username, token_refreshed_at: new Date().toISOString(), updated_at: new Date().toISOString() };
         const { error } = await admin.from("ig_account").upsert(row);
         if (error) throw error;
-        return json({ connected: true, username: me.username, accountType: me.account_type });
+        return json({ connected: true, username, host });
       }
       case "disconnect":
         await admin.from("ig_account").delete().eq("id", 1);

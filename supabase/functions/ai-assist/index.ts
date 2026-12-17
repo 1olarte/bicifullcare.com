@@ -1,0 +1,107 @@
+// AI helpers for the private app, using the Claude API.
+//   mode "bike":    1-4 photos (base64 JPEG) -> { brand, model, type, confidence, notes }
+//   mode "caption": service details (+ optional photo and example captions) -> { caption }
+// The API key lives only in the ANTHROPIC_API_KEY secret of this Supabase project.
+import Anthropic from "npm:@anthropic-ai/sdk";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+const MODEL = "claude-opus-5-5";
+const TYPES = ["Road", "MTB", "Gravel", "E-bike", "Urban", "Other"];
+
+const BIKE_SCHEMA = {
+  type: "object",
+  properties: {
+    brand: { type: "string", description: "Bike brand as written on the frame, or empty if unknown" },
+    model: { type: "string", description: "Model name (and version/year if visible), or empty if unknown" },
+    type: { type: "string", enum: TYPES },
+    confidence: { type: "string", enum: ["high", "medium", "low"] },
+    notes: { type: "string", description: "One short line in Spanish: what you saw (groupset, colour, decals) and any doubt" },
+  },
+  required: ["brand", "model", "type", "confidence", "notes"],
+  additionalProperties: false,
+};
+
+const BIKE_PROMPT = `These photos are from a mobile bicycle service in Abu Dhabi. Identify the bicycle being serviced.
+Read brand and model from frame decals, logos and tube shapes. Do not guess a model you cannot support from what is visible: leave it empty and set confidence low.
+Type must be one of: ${TYPES.join(", ")}.`;
+
+const CAPTION_SYSTEM = `You write Instagram captions for Bicifull Care, a mobile bicycle service in Abu Dhabi (UAE). Write in English.
+Keep it short: a hook line, one or two lines about the work done on this bike, a call to book via WhatsApp/DM, then 8-15 relevant hashtags (include #abudhabi and #bicifullcare).
+Never include the client's name, phone number or exact address. Return only the caption text.`;
+
+type Img = { data: string; media_type?: string };
+const imgBlocks = (imgs: Img[]) => imgs.slice(0, 4).map((i) => ({
+  type: "image" as const,
+  source: { type: "base64" as const, media_type: (i.media_type || "image/jpeg") as "image/jpeg", data: i.data },
+}));
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    });
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (isAdmin !== true) return json({ error: "No autorizado" }, 403);
+
+    const body = await req.json();
+    const client = new Anthropic(); // reads ANTHROPIC_API_KEY
+    // Server-side fallbacks: if the model declines, the API retries on its default fallback model.
+    const base = { model: MODEL, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } as const;
+
+    if (body.mode === "bike") {
+      const imgs: Img[] = Array.isArray(body.images) ? body.images : [];
+      if (!imgs.length) return json({ error: "Faltan fotos" }, 400);
+      // deno-lint-ignore no-explicit-any
+      const r: any = await client.beta.messages.create({
+        ...base,
+        max_tokens: 4000,
+        output_config: { effort: "low", format: { type: "json_schema", schema: BIKE_SCHEMA } },
+        messages: [{ role: "user", content: [...imgBlocks(imgs), { type: "text", text: BIKE_PROMPT }] }],
+      } as never);
+      if (r.stop_reason === "refusal") return json({ error: "La IA no pudo analizar estas fotos" }, 422);
+      const text = r.content.filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");
+      return json(JSON.parse(text));
+    }
+
+    if (body.mode === "caption") {
+      const s = body.service || {};
+      const examples: string[] = Array.isArray(body.examples) ? body.examples.slice(0, 50) : [];
+      const facts = [
+        `Bike: ${[s.brand, s.model].filter(Boolean).join(" ") || "unknown"} (${s.type || "bike"})`,
+        `Service: ${s.service || "service"}`,
+        s.location ? `Area (city/zone only): ${String(s.location).split(",")[0]}` : "",
+        s.notes ? `Mechanic notes (may be Spanish, translate the useful parts): ${s.notes}` : "",
+      ].filter(Boolean).join("\n");
+      const style = examples.length
+        ? `\n\nMatch the voice, length, emoji use and hashtag style of these recent captions from the account:\n${examples.map((e, i) => `--- ${i + 1}\n${e}`).join("\n")}`
+        : "";
+      // deno-lint-ignore no-explicit-any
+      const r: any = await client.beta.messages.create({
+        ...base,
+        max_tokens: 4000,
+        output_config: { effort: "low" },
+        system: CAPTION_SYSTEM + style,
+        messages: [{ role: "user", content: [...imgBlocks(Array.isArray(body.images) ? body.images.slice(0, 1) : []), { type: "text", text: `Write the caption for this post.\n${facts}` }] }],
+      } as never);
+      if (r.stop_reason === "refusal") return json({ error: "La IA no pudo escribir este texto" }, 422);
+      const caption = r.content.filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("").trim();
+      return json({ caption });
+    }
+
+    return json({ error: "Modo no válido" }, 400);
+  } catch (e) {
+    const status = (e as { status?: number }).status;
+    if (status === 401) return json({ error: "La clave de Claude (ANTHROPIC_API_KEY) no es válida" }, 500);
+    if (status === 429) return json({ error: "Demasiadas solicitudes a la IA, intenta en un minuto" }, 429);
+    return json({ error: (e as Error).message || "Error de la IA" }, 500);
+  }
+});

@@ -159,6 +159,8 @@
   .hintbox{background:#14202e;border:1px solid #2d4c6e;color:#bcd9ff;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:-4px 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;}
   .chosen{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:12px;margin-bottom:14px;}
   .chosen .grow{flex:1;min-width:0;}
+  .aibox{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;}
+  .aibox .btn{flex:0 0 auto;margin:0;}
   .media-slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
   .media-slot .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;}
   .media-slot .hd b{font-size:14.5px;font-weight:600;}
@@ -388,6 +390,7 @@ const ACT = {
   cloud(){ closeSheet(); setTimeout(() => cloudSheet(), 50); },
   chpass(){ closeSheet(); setTimeout(recoverySheet, 50); },
   publish(a){ window.PUB && PUB.open(a.dataset.id); },
+  caption(a){ window.AI && AI.caption(a.dataset.id); },
   sync(){ closeSheet(); runSync(true); },
   async backup(){ try { toast('Preparando copia…'); const d = await Cloud.backup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `bicifull-nube-${todayISO()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); toast('Copia descargada'); if(current === 'home') go('home'); } catch(e){ toast(e.message || 'Error en la copia'); } },
   async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
@@ -460,6 +463,7 @@ function openJob(id){
       <button class="btn ghost" data-act="pdf" data-id="${esc(j.id)}">Descargar PDF</button>
       ${n ? `<button class="btn ghost" data-act="wa" data-n="${n}" data-t="${esc(thanksMsg(j))}">WhatsApp + reseña</button>` : ''}
       <button class="btn ghost" data-act="edit" data-id="${esc(j.id)}">Editar</button>
+      <button class="btn ghost" data-act="caption" data-id="${esc(j.id)}">✨ Texto para Instagram</button>
       ${j.web !== 'done' ? `<button class="btn ghost" data-act="publish" data-id="${esc(j.id)}">Publicar en la web</button>` : ''}
     </div>
     ${reviewLink() ? '' : '<p class="meta" style="margin-top:12px">Tip: pon tu link de reseñas de Google en /admin → Ajustes y se agrega solo al mensaje de WhatsApp.</p>'}`);
@@ -642,7 +646,8 @@ RENDER.upload = () => {
       <div class="f"><label>Marca</label><input id="u-brand" autocomplete="off" value="${val(j?.brand)}"></div>
       <div class="f"><label>Tipo</label><select id="u-type">${['Road','MTB','Gravel','E-bike','Urban','Other'].map(t => `<option ${j?.bikeType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     </div>
-    <div class="f"><label>Modelo</label><input id="u-model" autocomplete="off" value="${val(j?.model)}"><div class="meta">Fase 5: la app propondrá marca y modelo a partir de las fotos.</div></div>
+    <div class="f"><label>Modelo</label><input id="u-model" autocomplete="off" value="${val(j?.model)}"></div>
+    <div class="aibox"><button class="btn sm ghost" type="button" id="u-ai">✨ Detectar con IA</button><span class="meta" id="u-ai-msg">Usa la foto de "Bici lista" (sección 4) para proponer marca, modelo y tipo.</span></div>
   </div>
 
   <div class="sec">3 · Servicio</div>
@@ -667,7 +672,7 @@ RENDER.upload = () => {
   <div class="sec">5 · Publicar</div>
   <label class="switch">Subir al portafolio de la web<input type="checkbox" id="u-web" ${j ? (j.web === 'no' ? '' : 'checked') : 'checked'}></label>
   <label class="switch">Dejar pendiente para Instagram<input type="checkbox" id="u-ig" ${j ? (j.ig === 'no' ? '' : 'checked') : 'checked'}></label>
-  <div class="meta">El servicio se sube a la nube al guardar. La publicación en la web e Instagram llega en los próximos pasos; quedan marcados desde ya.</div>
+  <div class="meta">El servicio se sube a la nube al guardar. Luego, desde el servicio, puedes publicarlo en la web y pedir a la IA el texto para Instagram.</div>
 
   <div class="savebar"><button class="btn ghost" type="button" id="u-save">Guardar</button><button class="btn" type="button" id="u-save-pdf">Guardar + invoice</button></div>`;
 };
@@ -773,6 +778,18 @@ AFTER.upload = () => {
     $('m-' + k).innerHTML = F.media[k].map((m, i) => `<div class="th">${isVideo(m) ? `<video src="${esc(mediaSrc(m))}" muted playsinline preload="metadata"></video><span class="vbadge">VIDEO</span>` : `<img src="${esc(mediaSrc(m))}" alt="">`}<button class="x" type="button" data-rm="${k}:${i}">×</button></div>`).join('');
   };
   MEDIA.forEach(([k]) => drawSlot(k));
+  $('u-ai').addEventListener('click', async () => {
+    const b = $('u-ai'), msg = $('u-ai-msg'); b.disabled = true; b.textContent = 'Analizando…';
+    try {
+      const r = await AI.detectBike(F.media); if(!r) return;
+      if(r.brand) $('u-brand').value = r.brand;
+      if(r.model) $('u-model').value = r.model;
+      if(r.type && [...$('u-type').options].some(o => o.value === r.type)) $('u-type').value = r.type;
+      const conf = { high: 'segura', medium: 'bastante segura', low: 'poco segura' }[r.confidence] || '';
+      msg.textContent = `${r.brand || r.model ? 'Propuesta' : 'No se pudo leer la marca'}${conf ? ` (IA ${conf})` : ''}. ${r.notes || ''} Revisa y corrige si hace falta.`;
+    } catch(e){ msg.textContent = e.message || 'Error de la IA'; }
+    finally { b.disabled = false; b.textContent = '✨ Detectar con IA'; }
+  });
   document.querySelectorAll('input[data-slot]').forEach(inp => inp.addEventListener('change', async (e) => {
     const k = inp.dataset.slot, files = [...e.target.files]; e.target.value = '';
     for(const f of files){
@@ -968,5 +985,6 @@ if('serviceWorker' in navigator) addEventListener('load', () => navigator.servic
 </script>
 <script src="calendar.js"></script>
 <script src="publish.js"></script>
+<script src="ai.js"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@
     <div class="sec">Servicio</div>
     <div class="row">
       <div class="f"><label>Nivel *</label>
-        <select id="f-level"><option value="wash">Wash 'n Lube</option><option value="level2">Level 2</option><option value="level3">Level 3</option></select></div>
+        <select id="f-level"><option value="wash">Wash 'n Lube</option><option value="level2">Level 2</option><option value="level3">Level 3</option><option value="other">Otro</option></select></div>
       <div class="f"><label>Fecha del servicio *</label><input id="f-date" type="date"></div>
     </div>
     <label>Checklist de lo realizado</label>
@@ -218,6 +218,7 @@ const LEVELS = {
   wash:   { name: "Wash 'n Lube", price: 85,  cls: 'w',  items: ['Full wash and cleaning','Brake & gear setup','Chain & cable lubrication','Air calibration'] },
   level2: { name: 'Level 2',      price: 200, cls: 'l2', items: ['Bearings check','Re-grease seatpost','Pistons lubrication','Torque check','Tire fitting','Rust-free screws','General diagnostic','Pulley greasing'] },
   level3: { name: 'Level 3',      price: 480, cls: 'l3', items: ['Complete bike disassembly','Headset greasing','Bottom bracket greasing','Hubs greasing','Hub core greasing','Fine-tune adjustments','Suspension diagnostic'] },
+  other:  { name: 'Otro servicio', price: 0, cls: 'other', items: [] },
 };
 const COMPONENTS = ['Brakes','Drivetrain','Tires','Bearings','Suspension'];
 const CONDITIONS = ['Good','Needs attention','Inspected','Requires inspection','Replaced','N/A'];
@@ -227,6 +228,7 @@ const DEFAULT_RECO = {
   wash:   "Wash 'n Lube again as needed, depending on how much you ride. If you notice changes in shifting or braking, a Level 2 service is recommended.",
   level2: "Level 2 service again around the suggested date, depending on how much you ride. A Wash 'n Lube in between keeps the drivetrain clean.",
   level3: "Level 3 premium maintenance again around the suggested date. For heavy use (rain, sand, racing) a Level 2 check in between is recommended.",
+  other:  "As needed, depending on use.",
 };
 const AUTH_KEY = 'bfc_admin_auth_v1', SET_KEY = 'bfc_admin_settings_v1';
 
@@ -409,7 +411,7 @@ $('save-pdf').addEventListener('click', () => save(true));
 $('cancel-edit').addEventListener('click', resetForm);
 
 /* ========================================================= records */
-function levelPill(j){ const L = LEVELS[j.level]; return `<span class="pill ${L.cls}">${esc(L.name)}</span>`; }
+function levelPill(j){ const L = LEVELS[j.level] || LEVELS.other; return `<span class="pill ${L.cls}">${esc(L.name)}</span>`; }
 async function renderList(){
   const all = (await dbAll()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
   const q = $('q').value.trim().toLowerCase();

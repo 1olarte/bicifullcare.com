@@ -142,6 +142,47 @@
   #toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 26px);transform:translateX(-50%);background:#222;border:1px solid var(--line);padding:10px 16px;border-radius:24px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;}
   #toast.show{opacity:1;}
   @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);}}
+  /* upload form */
+  .seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;}
+  .seg2 button{background:none;border:none;border-radius:9px;padding:10px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;}
+  .seg2 button.on{background:var(--red);color:#fff;}
+  .lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .lvls button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 4px;cursor:pointer;text-align:center;}
+  .lvls button b{display:block;font-family:'Jost',sans-serif;font-size:16px;}
+  .lvls button span{font-size:11.5px;color:var(--dim);}
+  .lvls button.on{border-color:var(--red);background:#2a0c0c;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pick{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:-6px;margin-bottom:12px;overflow:hidden;}
+  .pick button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:11px 13px;cursor:pointer;font-size:14px;}
+  .pick button:last-child{border-bottom:none;}
+  .pick small{color:var(--dim);}
+  .hintbox{background:#14202e;border:1px solid #2d4c6e;color:#bcd9ff;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:-4px 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;}
+  .chosen{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:12px;margin-bottom:14px;}
+  .chosen .grow{flex:1;min-width:0;}
+  .media-slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
+  .media-slot .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .media-slot .hd b{font-size:14.5px;font-weight:600;}
+  .media-slot .hd small{display:block;color:var(--dim);font-size:12px;font-weight:400;}
+  .addm{position:relative;overflow:hidden;}
+  .addm input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .thumbs:empty{display:none;}
+  .th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000;}
+  .th img,.th video{width:100%;height:100%;object-fit:cover;}
+  .th .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-size:14px;line-height:1;}
+  .th .vbadge{position:absolute;left:4px;bottom:3px;font-size:10px;font-weight:700;background:rgba(0,0,0,.7);border-radius:4px;padding:1px 4px;}
+  details.chk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px;}
+  details.chk summary{cursor:pointer;font-size:14px;}
+  .ck{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;color:var(--fg);margin:0;}
+  .ck input{width:18px;height:18px;accent-color:var(--red);margin:0;flex:0 0 auto;}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;font-size:14px;color:var(--fg);}
+  .switch input{height:20px;accent-color:var(--red);flex:0 0 auto;width:auto;}
+  .savebar{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 18px);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;z-index:5;}
+  .savebar .ghost{background:var(--bg);}
+  .gallery video{height:220px;border-radius:10px;flex:0 0 auto;background:#000;}
+  .gcap{font-size:11.5px;color:var(--dim);margin:12px 0 -4px;text-transform:uppercase;letter-spacing:.08em;}
+  .newtag{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;}
+  .tile{position:relative;}
 </style>
 </head>
 <body>
@@ -203,6 +244,23 @@ const LEVELS = {
   level3: { name: 'Level 3',      short: 'L3',  price: 480, cls: 'l3' },
   other:  { name: 'Otro',         short: 'Otro', price: 0,  cls: 'other' },
 };
+const INTERVALS = { level2: { heavy: 45, normal: 53, light: 60 }, level3: { heavy: 150, normal: 165, light: 180 } };
+const DEFAULT_RECO = {
+  wash:   "Wash 'n Lube again as needed, depending on how much you ride. If you notice changes in shifting or braking, a Level 2 service is recommended.",
+  level2: "Level 2 service again around the suggested date, depending on how much you ride. A Wash 'n Lube in between keeps the drivetrain clean.",
+  level3: "Level 3 premium maintenance again around the suggested date. For heavy use (rain, sand, racing) a Level 2 check in between is recommended.",
+  other:  "As needed, depending on use.",
+};
+/* Photo / video slots of the Upload form. photosBefore/photosAfter keep /admin and the PDF working. */
+const MEDIA = [
+  ['cassetteBefore', 'Cassette antes',      'image/*', 'Sale en el PDF como "Before"'],
+  ['cassetteAfter',  'Cassette después',    'image/*', 'Sale en el PDF como "After"'],
+  ['ready',          'Bici lista',          'image/*', 'Foto final de la bici terminada'],
+  ['teardown',       'Despiece',            'image/*', 'Piezas desmontadas'],
+  ['teardownVideo',  'Video del despiece',  'video/*', 'Video corto del proceso'],
+  ['other',          'Otro',                'image/*,video/*', 'Cualquier otra foto o video'],
+];
+const SET_KEY = 'bfc_admin_settings_v1';   // /admin settings (Google review link)
 const AUTH_KEY = 'bfc_admin_auth_v1';          // same login as /admin
 const VIEW_KEY = 'bfc_app_views_v1';
 
@@ -216,6 +274,11 @@ function daysUntil(iso){ return Math.round((new Date(iso + 'T12:00:00') - new Da
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
 function waNumber(p){ let d = (p || '').replace(/\D/g, ''); if(d.startsWith('00')) d = d.slice(2); if(d.startsWith('0') && d.length === 10) d = '971' + d.slice(1); else if(d.length === 9 && d.startsWith('5')) d = '971' + d; return d; }
 const firstName = (n) => (n || '').trim().split(/\s+/)[0] || 'there';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function addDays(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+const reviewLink = () => { try { return (JSON.parse(localStorage.getItem(SET_KEY)) || {}).review || ''; } catch(e){ return ''; } };
+const levelName = (j) => j.level === 'other' ? (j.serviceName || 'Otro') : lv(j.level).name;
+function thanksMsg(j){ const link = reviewLink(); return `Hi ${firstName(j.clientName)}, thank you for trusting Bicifull Care with your ${bikeStr(j)}! I'm sending your service report with before and after photos. If you're happy with the work, an honest Google review helps a lot${link ? ': ' + link : '.'} Ride safe! Andrés`; }
 const bikeStr = (j) => [j.brand, j.model].filter(Boolean).join(' ') || j.bikeType || 'Bici';
 const initials = (n) => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const lv = (k) => LEVELS[k] || LEVELS.other;
@@ -243,21 +306,25 @@ function hideSplash(){ const s = $('splash'); s.classList.add('out'); setTimeout
 
 /* ========================================================= data: jobs from /admin (IndexedDB, read-only here) */
 let JOBS = [], SITE = [];
-function loadJobs(){
+let DB = null;
+function openDB(){
   return new Promise((res) => {
-    let r;
-    try { r = indexedDB.open('bicifull-admin', 1); } catch(e){ return res([]); }
+    if(DB) return res(DB);
+    let r; try { r = indexedDB.open('bicifull-admin', 1); } catch(e){ return res(null); }
     r.onupgradeneeded = () => r.result.createObjectStore('jobs', { keyPath: 'id' });
-    r.onerror = () => res([]);
-    r.onsuccess = () => {
-      const db = r.result;
-      try {
-        const q = db.transaction('jobs', 'readonly').objectStore('jobs').getAll();
-        q.onsuccess = () => res(q.result || []); q.onerror = () => res([]);
-      } catch(e){ res([]); }
-    };
+    r.onerror = () => res(null);
+    r.onsuccess = () => { DB = r.result; res(DB); };
   });
 }
+async function loadJobs(){
+  const db = await openDB(); if(!db) return [];
+  return new Promise((res) => { try { const q = db.transaction('jobs', 'readonly').objectStore('jobs').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch(e){ res([]); } });
+}
+async function dbPut(j){
+  const db = await openDB(); if(!db) throw new Error('Sin base de datos local');
+  return new Promise((res, rej) => { const t = db.transaction('jobs', 'readwrite'); t.objectStore('jobs').put(j); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Sin espacio en el teléfono')); });
+}
+async function reloadJobs(){ JOBS = await loadJobs(); updateBadge(); }
 async function loadSite(){
   try { const r = await fetch('../portfolio-manifest.json', { cache: 'no-cache' }); return r.ok ? await r.json() : []; } catch(e){ return []; }
 }
@@ -318,6 +385,9 @@ const ACT = {
   job(a){ openJob(a.dataset.id); },
   client(a){ openClient(a.dataset.key); },
   site(a){ openSite(a.dataset.id); },
+  pdf(a){ makePdf(a.dataset.id, false); },
+  share(a){ makePdf(a.dataset.id, true); },
+  edit(a){ const j = JOBS.find(x => x.id === a.dataset.id); if(j){ EDIT = j; closeSheet(); go('upload'); } },
   wa(a){ window.open('https://wa.me/' + a.dataset.n + '?text=' + encodeURIComponent(a.dataset.t || ''), '_blank'); },
 };
 document.addEventListener('click', (e) => { const a = e.target.closest('main [data-act]'); if(a) ACT[a.dataset.act]?.(a); });
@@ -341,37 +411,66 @@ RENDER.home = () => {
       <div class="stat"><b>${income.toLocaleString('en')}</b><span>AED este mes</span></div>
       <div class="stat"><b>${due}</b><span>Por agendar (7 días)</span></div>
     </div>
+    ${(() => { const n = JOBS.filter(j => j.sync === 'pending').length; return n ? `<div class="hintbox" style="margin:14px 0 0"><span>${n} servicio${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'} en el teléfono, listo${n === 1 ? '' : 's'} para subir a la nube cuando conectemos Supabase (Fase 3).</span></div>` : ''; })()}
     <div class="sec">Últimos servicios</div>
-    ${recent.length ? recent.map(jobCard).join('') : `<div class="empty">Aún no hay servicios en este teléfono.<br>Los que registres en /admin aparecerán aquí.</div>`}`;
+    ${recent.length ? recent.map(jobCard).join('') : `<div class="empty">Aún no hay servicios en este teléfono.<br>Toca <b>+ Upload</b> para registrar el primero.</div>`}`;
 };
 function jobCard(j){
   const l = lv(j.level);
   return `<button class="card" data-act="job" data-id="${esc(j.id)}"><div class="row-c"><div class="avatar">${esc(initials(j.clientName))}</div><div class="grow">
     <h3>${esc(j.clientName || 'Sin nombre')}</h3>
     <div class="meta">${esc(bikeStr(j))} · ${esc(fmtDate(j.date))}</div>
-    <div style="margin-top:7px"><span class="pill ${l.cls}">${esc(l.name)}</span>${j.value ? `<span class="pill">${esc(j.value)} AED</span>` : ''}</div>
+    <div style="margin-top:7px"><span class="pill ${l.cls}">${esc(levelName(j))}</span>${j.value ? `<span class="pill">${esc(j.value)} AED</span>` : ''}</div>
   </div></div></button>`;
 }
+function mediaSrc(m){ if(!m) return ''; if(typeof m === 'string') return m; if(m.d) return m.d; if(m.blob){ m._url = m._url || URL.createObjectURL(m.blob); return m._url; } return m.src || ''; }
+function mediaEl(m){ return m && m.blob ? `<video src="${esc(mediaSrc(m))}" controls playsinline preload="metadata"></video>` : `<img src="${esc(mediaSrc(m))}" alt="">`; }
 function openJob(id){
   const j = JOBS.find(x => x.id === id); if(!j) return;
-  const l = lv(j.level), photos = [...(j.photosBefore || []), ...(j.photosAfter || [])];
-  const n = waNumber(j.phone);
+  const l = lv(j.level), n = waNumber(j.phone);
+  let gal = '';
+  if(j.media){ MEDIA.forEach(([k, t]) => { const arr = j.media[k] || []; if(arr.length) gal += `<div class="gcap">${esc(t)}</div><div class="gallery">${arr.map(mediaEl).join('')}</div>`; }); }
+  else { const photos = [...(j.photosBefore || []), ...(j.photosAfter || [])]; if(photos.length) gal = `<div class="gallery">${photos.map(mediaEl).join('')}</div>`; }
+  const st = (x, d) => x === 'pending' ? 'Pendiente' : x === 'done' ? d : 'No publicar';
   openSheet(`
     <h2 style="font-size:20px">${esc(bikeStr(j))}</h2>
-    <div class="meta">${esc(j.clientName || '')}${j.phone ? ' · ' + esc(j.phone) : ''}</div>
-    ${photos.length ? `<div class="gallery">${photos.map(p => `<img src="${esc(typeof p === 'string' ? p : p.d || p.src || '')}" alt="">`).join('')}</div>` : ''}
+    <div class="meta">${esc(j.clientName || '')}${j.phone ? ' · ' + esc(j.phone) : ''}${j.location ? ' · ' + esc(j.location) : ''}</div>
+    ${gal}
     <div class="kv">
-      <span>Servicio</span><b><span class="pill ${l.cls}">${esc(l.name)}</span></b>
+      <span>Servicio</span><b><span class="pill ${l.cls}">${esc(levelName(j))}</span></b>
       <span>Fecha</span><b>${esc(fmtDate(j.date))}</b>
-      <span>Valor</span><b>${j.value ? esc(j.value) + ' AED' : '—'}</b>
+      <span>Valor</span><b>${j.value != null && j.value !== '' ? esc(j.value) + ' AED' : '—'}</b>
       ${j.nextDate ? `<span>Próximo</span><b>${esc(fmtDate(j.nextDate))}</b>` : ''}
       ${j.notes ? `<span>Notas</span><b style="font-weight:400">${esc(j.notes)}</b>` : ''}
+      ${j.web ? `<span>Web</span><b style="font-weight:400">${st(j.web, 'Publicado')}</b>` : ''}
+      ${j.ig ? `<span>Instagram</span><b style="font-weight:400">${st(j.ig, 'Publicado')}</b>` : ''}
     </div>
     <div class="actions">
-      <a class="btn" href="../admin/">Invoice PDF en /admin</a>
-      ${n ? `<button class="btn ghost" data-act="wa" data-n="${n}" data-t="Hi ${esc(firstName(j.clientName))}, ">WhatsApp</button>` : ''}
+      <button class="btn" data-act="share" data-id="${esc(j.id)}">Enviar invoice PDF</button>
+      <button class="btn ghost" data-act="pdf" data-id="${esc(j.id)}">Descargar PDF</button>
+      ${n ? `<button class="btn ghost" data-act="wa" data-n="${n}" data-t="${esc(thanksMsg(j))}">WhatsApp + reseña</button>` : ''}
+      <button class="btn ghost" data-act="edit" data-id="${esc(j.id)}">Editar</button>
     </div>
-    <p class="meta" style="margin-top:12px">En la Fase 2 el invoice se genera y se envía desde aquí mismo.</p>`);
+    ${reviewLink() ? '' : '<p class="meta" style="margin-top:12px">Tip: pon tu link de reseñas de Google en /admin → Ajustes y se agrega solo al mensaje de WhatsApp.</p>'}`);
+}
+
+/* ---------- invoice PDF (same report as /admin) ---------- */
+function loadScript(src){ return new Promise((res, rej) => { if(document.querySelector(`script[src="${src}"]`)) return res(); const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.head.appendChild(sc); }); }
+async function makePdf(id, share){
+  const j = JOBS.find(x => x.id === id); if(!j) return;
+  let doc, filename;
+  try {
+    toast('Generando PDF…');
+    await loadScript('../admin/jspdf.umd.min.js'); await loadScript('report.js');
+    ({ doc, filename } = await window.BFCReport.build(j));
+  } catch(err){ toast('Error al crear el PDF'); console.error(err); return; }
+  if(share){
+    try {
+      const file = new File([doc.output('blob')], filename, { type: 'application/pdf' });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Bicifull Care service report', text: thanksMsg(j) }); return; }
+    } catch(err){ if(err.name === 'AbortError') return; /* NotAllowedError etc.: fall back to download */ }
+  }
+  doc.save(filename); toast('PDF listo');
 }
 
 /* ---------- clientes ---------- */
@@ -410,13 +509,251 @@ function openClient(key){
 }
 
 /* ---------- upload (Fase 2) ---------- */
-RENDER.upload = () => phaseCard('Subir servicio', 'Fase 2', 'Aquí registrarás el servicio en pocos pasos desde el teléfono. Mientras tanto puedes seguir usando /admin.', [
-  'Cliente nuevo o existente (teléfono, nombre, ubicación)',
-  'Servicio W&L, L2, L3 u otro, con precio base editable',
-  'Elegir o añadir la bici del cliente',
-  'Fotos y videos: cassette antes/después, lista, despiece, video del despiece, otro',
-  'Modelo de la bici detectado desde las fotos (Fase 5)',
-]) + `<div class="actions"><a class="btn wide" href="../admin/">Registrar en /admin por ahora</a></div>`;
+let EDIT = null;   // job being edited, set by the "Editar" button
+let F = null;      // form state
+function newForm(){
+  return { id: null, createdAt: null, mode: 'new', clientKey: null, bikeKey: 'new', level: 'wash', priceTouched: false, nextTouched: false,
+           media: Object.fromEntries(MEDIA.map(([k]) => [k, []])), geo: null };
+}
+function formFromJob(j){
+  const f = newForm();
+  Object.assign(f, { id: j.id, createdAt: j.createdAt, mode: 'new', level: LEVELS[j.level] ? j.level : 'other', priceTouched: true, nextTouched: true, geo: j.geo || null });
+  if(j.media) MEDIA.forEach(([k]) => f.media[k] = [...(j.media[k] || [])]);
+  else { f.media.cassetteBefore = [...(j.photosBefore || [])]; f.media.cassetteAfter = [...(j.photosAfter || [])]; }
+  return f;
+}
+const v = (id) => ($(id)?.value ?? '').trim();
+
+RENDER.upload = () => {
+  const j = EDIT; F = j ? formFromJob(j) : newForm();
+  const val = (x) => esc(x ?? '');
+  return `
+  ${j ? `<div class="hintbox"><span>Editando el servicio de <b>${esc(j.clientName)}</b> del ${esc(fmtDate(j.date))}</span><button class="btn sm ghost" id="u-cancel" type="button">Cancelar</button></div>` : ''}
+  <div class="sec">1 · Cliente</div>
+  <div class="seg2" id="u-mode" ${j ? 'hidden' : ''}><button type="button" data-m="new" class="on">Cliente nuevo</button><button type="button" data-m="existing">Cliente existente</button></div>
+  <div id="u-existing" hidden>
+    <div class="search">${ICON_SEARCH}<input id="u-csearch" placeholder="Buscar por nombre o teléfono" autocomplete="off"></div>
+    <div class="pick" id="u-cpick" hidden></div>
+    <div id="u-chosen"></div>
+  </div>
+  <div id="u-newclient">
+    <div class="f"><label>Teléfono / WhatsApp *</label><input id="u-phone" inputmode="tel" placeholder="+971 5X XXX XXXX" value="${val(j?.phone)}"></div>
+    <div id="u-match"></div>
+    <div class="f"><label>Nombre *</label><input id="u-name" autocomplete="off" value="${val(j?.clientName)}"></div>
+  </div>
+  <div class="f"><label>Ubicación (zona o dirección)</label>
+    <div style="display:flex;gap:8px"><input id="u-loc" placeholder="Ej: Al Reem Island, Shams Tower" value="${val(j?.location)}"><button class="btn ghost sm" type="button" id="u-gps" title="Usar mi ubicación actual" style="flex:0 0 auto">📍 GPS</button></div>
+    <div class="meta" id="u-geo">${F.geo ? `Ubicación GPS guardada (${F.geo.lat.toFixed(4)}, ${F.geo.lng.toFixed(4)})` : 'El GPS sirve para agrupar citas por zona en el Calendario.'}</div></div>
+
+  <div class="sec">2 · Bicicleta</div>
+  <div class="chips" id="u-bikes" hidden></div>
+  <div id="u-bikeform">
+    <div class="row2">
+      <div class="f"><label>Marca</label><input id="u-brand" autocomplete="off" value="${val(j?.brand)}"></div>
+      <div class="f"><label>Tipo</label><select id="u-type">${['Road','MTB','Gravel','E-bike','Urban','Other'].map(t => `<option ${j?.bikeType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="f"><label>Modelo</label><input id="u-model" autocomplete="off" value="${val(j?.model)}"><div class="meta">Fase 5: la app propondrá marca y modelo a partir de las fotos.</div></div>
+  </div>
+
+  <div class="sec">3 · Servicio</div>
+  <div class="lvls" id="u-level">${Object.entries(LEVELS).map(([k, L]) => `<button type="button" data-l="${k}" class="${F.level === k ? 'on' : ''}"><b>${esc(L.short)}</b><span>${L.price ? L.price + ' AED' : 'precio libre'}</span></button>`).join('')}</div>
+  <div class="f" id="u-othername-wrap" ${F.level === 'other' ? '' : 'hidden'}><label>¿Qué servicio fue?</label><input id="u-othername" placeholder="Ej: Bike box build, cambio de cinta…" value="${val(j?.serviceName)}"></div>
+  <div class="row2">
+    <div class="f"><label>Valor cobrado (AED)</label><input id="u-value" type="number" inputmode="decimal" min="0" value="${val(j ? j.value : LEVELS[F.level].price)}"><div class="meta" id="u-base"></div></div>
+    <div class="f"><label>Fecha</label><input id="u-date" type="date" value="${val(j?.date || todayISO())}"></div>
+  </div>
+  <details class="chk" id="u-checks"><summary>Checklist del servicio <span class="meta" id="u-checkcount"></span></summary><div id="u-checklist"></div></details>
+  <div class="f"><label>Notas</label><textarea id="u-notes" placeholder="Lo que encontraste, piezas cambiadas, recomendaciones…" style="min-height:84px">${val(j?.notes)}</textarea></div>
+  <div class="row2">
+    <div class="f"><label>Uso de la bici</label><select id="u-use"><option value="heavy">Intenso</option><option value="normal" selected>Normal</option><option value="light">Ligero</option></select></div>
+    <div class="f"><label>Próximo servicio</label><input id="u-next" type="date" value="${val(j?.nextDate)}"></div>
+  </div>
+
+  <div class="sec">4 · Fotos y videos</div>
+  <div class="meta" style="margin:-4px 0 10px">Las fotos se comprimen en el teléfono antes de guardarse.</div>
+  ${MEDIA.map(([k, t, acc, hint]) => `<div class="media-slot"><div class="hd"><b>${esc(t)}<small>${esc(hint)}</small></b>
+    <label class="btn sm ghost addm" style="margin:0">+ Añadir<input type="file" accept="${acc}" multiple data-slot="${k}"></label></div><div class="thumbs" id="m-${k}"></div></div>`).join('')}
+
+  <div class="sec">5 · Publicar</div>
+  <label class="switch">Subir al portafolio de la web<input type="checkbox" id="u-web" ${j ? (j.web === 'no' ? '' : 'checked') : 'checked'}></label>
+  <label class="switch">Dejar pendiente para Instagram<input type="checkbox" id="u-ig" ${j ? (j.ig === 'no' ? '' : 'checked') : 'checked'}></label>
+  <div class="meta">Se publican cuando lleguen las Fases 3 (web) y 6 (Instagram). Quedan marcados desde ya.</div>
+
+  <div class="savebar"><button class="btn ghost" type="button" id="u-save">Guardar</button><button class="btn" type="button" id="u-save-pdf">Guardar + invoice</button></div>`;
+};
+
+AFTER.upload = () => {
+  const j = EDIT; EDIT = null;
+  const clients = clientsFromJobs();
+  if(j){ $('u-use').value = j.use || 'normal'; $('u-cancel').addEventListener('click', () => go('home')); }
+
+  /* ---- cliente nuevo / existente ---- */
+  const setMode = (m) => {
+    F.mode = m;
+    document.querySelectorAll('#u-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    $('u-existing').hidden = m !== 'existing'; $('u-newclient').hidden = m === 'existing';
+    if(m === 'new'){ F.clientKey = null; F.bikeKey = 'new'; $('u-chosen').innerHTML = ''; $('u-csearch').value = ''; drawBikes(); }
+    else if(!F.clientKey) setTimeout(() => $('u-csearch').focus(), 50);
+  };
+  $('u-mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if(b) setMode(b.dataset.m); });
+  const pickClient = (key) => {
+    const c = clients.find(x => x.key === key); if(!c) return;
+    F.mode = 'existing'; F.clientKey = key;
+    document.querySelectorAll('#u-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === 'existing'));
+    $('u-existing').hidden = false; $('u-cpick').hidden = true; $('u-csearch').value = '';
+    $('u-name').value = c.name; $('u-phone').value = c.phone; $('u-match').innerHTML = '';
+    const lastLoc = c.jobs.find(x => x.location); if(lastLoc && !v('u-loc')){ $('u-loc').value = lastLoc.location; F.geo = lastLoc.geo || null; }
+    $('u-newclient').hidden = true;
+    $('u-chosen').innerHTML = `<div class="chosen"><div class="avatar">${esc(initials(c.name))}</div><div class="grow"><b>${esc(c.name)}</b><div class="meta">${esc(c.phone)} · ${c.jobs.length} servicio${c.jobs.length === 1 ? '' : 's'}</div></div><button class="btn sm ghost" type="button" id="u-change">Cambiar</button></div>`;
+    $('u-change').addEventListener('click', () => { F.clientKey = null; $('u-chosen').innerHTML = ''; $('u-newclient').hidden = true; $('u-csearch').focus(); drawBikes(); });
+    F.bikeKey = c.bikes.size ? [...c.bikes.keys()][0] : 'new';
+    drawBikes();
+  };
+  $('u-csearch').addEventListener('input', () => {
+    const q = v('u-csearch').toLowerCase(), qd = q.replace(/\D/g, '');
+    const f = q ? clients.filter(c => c.name.toLowerCase().includes(q) || (qd.length >= 3 && waNumber(c.phone).includes(qd))).slice(0, 6) : [];
+    $('u-cpick').hidden = !q;
+    $('u-cpick').innerHTML = f.length ? f.map(c => `<button type="button" data-k="${esc(c.key)}">${esc(c.name)} <small>· ${esc(c.phone)} · ${c.bikes.size} bici${c.bikes.size === 1 ? '' : 's'}</small></button>`).join('')
+                                      : `<button type="button" data-new="1">No existe. <small>Crear como cliente nuevo</small></button>`;
+  });
+  $('u-cpick').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.k) return pickClient(b.dataset.k);
+    const q = v('u-csearch'); setMode('new'); if(/\d{5,}/.test(q)) $('u-phone').value = q; else $('u-name').value = q;
+  });
+  // Auto-match: typing a known phone or full name in "nuevo" offers the existing client.
+  const checkMatch = () => {
+    if(F.mode !== 'new' || j) return;
+    const ph = waNumber(v('u-phone')), nm = v('u-name').toLowerCase();
+    const c = clients.find(x => (ph.length >= 9 && waNumber(x.phone) === ph) || (nm.length >= 4 && x.name.toLowerCase() === nm));
+    $('u-match').innerHTML = c ? `<div class="hintbox"><span>Ya existe: <b>${esc(c.name)}</b> (${esc(c.phone)})</span><button class="btn sm" type="button" data-use="${esc(c.key)}">Usar</button></div>` : '';
+  };
+  $('u-phone').addEventListener('input', checkMatch); $('u-name').addEventListener('input', checkMatch);
+  $('u-match').addEventListener('click', (e) => { const b = e.target.closest('[data-use]'); if(b) pickClient(b.dataset.use); });
+
+  /* ---- ubicación ---- */
+  $('u-gps').addEventListener('click', () => {
+    if(!navigator.geolocation) return toast('GPS no disponible');
+    toast('Buscando ubicación…');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      F.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      $('u-geo').textContent = `Ubicación GPS guardada (${F.geo.lat.toFixed(4)}, ${F.geo.lng.toFixed(4)})`;
+      if(!v('u-loc')) $('u-loc').value = `${F.geo.lat.toFixed(5)}, ${F.geo.lng.toFixed(5)}`;
+      toast('Ubicación guardada');
+    }, () => toast('No se pudo obtener la ubicación'), { enableHighAccuracy: true, timeout: 12000 });
+  });
+
+  /* ---- bicis del cliente ---- */
+  function drawBikes(){
+    const c = F.clientKey ? clients.find(x => x.key === F.clientKey) : null;
+    const box = $('u-bikes');
+    if(!c || !c.bikes.size){ box.hidden = true; $('u-bikeform').hidden = false; return; }
+    box.hidden = false;
+    box.innerHTML = [...c.bikes.entries()].map(([k, b]) => `<button type="button" class="chip ${F.bikeKey === k ? 'on' : ''}" data-b="${esc(k)}">${esc(b.name)}</button>`).join('') + `<button type="button" class="chip ${F.bikeKey === 'new' ? 'on' : ''}" data-b="new">+ Otra bici</button>`;
+    if(F.bikeKey !== 'new'){ const b = c.bikes.get(F.bikeKey), last = b.jobs[0]; $('u-brand').value = last.brand || ''; $('u-model').value = last.model || ''; $('u-type').value = last.bikeType || 'Road'; $('u-bikeform').hidden = true; }
+    else { $('u-brand').value = ''; $('u-model').value = ''; $('u-bikeform').hidden = false; }
+  }
+  $('u-bikes').addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if(!b) return; F.bikeKey = b.dataset.b; drawBikes(); });
+
+  /* ---- servicio, precio, checklist, próxima fecha ---- */
+  const drawChecklist = (checked) => {
+    const items = window.BFC_ITEMS[F.level] || [];
+    $('u-checks').hidden = !items.length;
+    $('u-checklist').innerHTML = items.map(it => `<label class="ck"><input type="checkbox" data-item="${esc(it)}" ${(checked ? checked[it] : true) ? 'checked' : ''}> ${esc(it)}</label>`).join('');
+    const upd = () => { const all = $('u-checklist').querySelectorAll('input'); $('u-checkcount').textContent = `(${[...all].filter(x => x.checked).length}/${all.length})`; };
+    $('u-checklist').onchange = upd; upd();
+  };
+  const recalcNext = () => { if(F.nextTouched) return; const iv = INTERVALS[F.level], d = v('u-date'); $('u-next').value = iv && d ? addDays(d, iv[$('u-use').value]) : ''; };
+  const drawBase = () => { const base = LEVELS[F.level].price, val = Number($('u-value').value || 0); $('u-base').textContent = base ? (val === base ? `Precio base ${LEVELS[F.level].short}` : `Base ${base} AED · ${val > base ? '+' : ''}${val - base} AED`) : 'Sin precio base'; };
+  $('u-level').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-l]'); if(!b) return; F.level = b.dataset.l;
+    document.querySelectorAll('#u-level button').forEach(x => x.classList.toggle('on', x === b));
+    $('u-othername-wrap').hidden = F.level !== 'other';
+    if(!F.priceTouched) $('u-value').value = LEVELS[F.level].price || '';
+    drawBase(); drawChecklist(); recalcNext();
+  });
+  $('u-value').addEventListener('input', () => { F.priceTouched = true; drawBase(); });
+  $('u-date').addEventListener('change', recalcNext);
+  $('u-use').addEventListener('change', () => { F.nextTouched = false; recalcNext(); });
+  $('u-next').addEventListener('input', () => { F.nextTouched = true; });
+  drawBase(); drawChecklist(j?.checklist); if(!j) recalcNext();
+
+  /* ---- fotos y videos ---- */
+  const drawSlot = (k) => {
+    $('m-' + k).innerHTML = F.media[k].map((m, i) => `<div class="th">${m.blob ? `<video src="${esc(mediaSrc(m))}" muted playsinline preload="metadata"></video><span class="vbadge">VIDEO</span>` : `<img src="${esc(mediaSrc(m))}" alt="">`}<button class="x" type="button" data-rm="${k}:${i}">×</button></div>`).join('');
+  };
+  MEDIA.forEach(([k]) => drawSlot(k));
+  document.querySelectorAll('input[data-slot]').forEach(inp => inp.addEventListener('change', async (e) => {
+    const k = inp.dataset.slot, files = [...e.target.files]; e.target.value = '';
+    for(const f of files){
+      try {
+        if(f.type.startsWith('video/')){
+          if(f.size > 300 * 1024 * 1024){ toast('Video muy pesado (máx. 300 MB)'); continue; }
+          F.media[k].push({ blob: f, type: f.type, name: f.name, size: f.size });
+        } else F.media[k].push(await readPhoto(f));
+      } catch(err){ toast(err.message); }
+    }
+    drawSlot(k);
+  }));
+  document.querySelector('#main .view').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if(!b) return; const [k, i] = b.dataset.rm.split(':'); F.media[k].splice(+i, 1); drawSlot(k); });
+
+  /* ---- guardar ---- */
+  const save = async (withPdf) => {
+    const name = v('u-name'), phone = v('u-phone'), date = v('u-date');
+    if(!name || !phone) return toast('Falta el nombre o el teléfono');
+    if(!date) return toast('Falta la fecha');
+    if(F.level === 'other' && !v('u-othername')) return toast('Escribe qué servicio fue');
+    const checklist = {}; $('u-checklist').querySelectorAll('input').forEach(c => checklist[c.dataset.item] = c.checked);
+    const media = F.media, valRaw = $('u-value').value;
+    const job = {
+      ...(j || {}),
+      id: F.id || uid(), createdAt: F.createdAt || Date.now(), updatedAt: Date.now(), source: (j && j.source) || 'app',
+      clientName: name, phone, location: v('u-loc'), geo: F.geo,
+      bikeType: $('u-type').value, brand: v('u-brand'), model: v('u-model'),
+      level: F.level, serviceName: F.level === 'other' ? v('u-othername') : '',
+      date, checklist, extras: (j && j.extras) || [], conditions: (j && j.conditions) || {}, parts: (j && j.parts) || '',
+      notes: v('u-notes'), use: $('u-use').value, nextDate: v('u-next'), reco: (j && j.level === F.level && j.reco) || DEFAULT_RECO[F.level],
+      value: valRaw === '' ? null : Number(valRaw), showPrice: j ? j.showPrice !== false : true,
+      media, photosBefore: media.cassetteBefore, photosAfter: [...media.cassetteAfter, ...media.ready],
+      nextDismissed: j ? !!j.nextDismissed : false,
+      web: $('u-web').checked ? ((j && j.web === 'done') ? 'done' : 'pending') : 'no',
+      ig:  $('u-ig').checked  ? ((j && j.ig === 'done') ? 'done' : 'pending') : 'no',
+      sync: 'pending',
+    };
+    const btns = [$('u-save'), $('u-save-pdf')]; btns.forEach(b => b.disabled = true);
+    try {
+      await dbPut(job); await reloadJobs();
+      toast(j ? 'Cambios guardados' : 'Servicio guardado');
+      go('home'); openJob(job.id);
+      if(withPdf) makePdf(job.id, true);
+    } catch(err){ console.error(err); toast('Error al guardar: ' + err.message); btns.forEach(b => b.disabled = false); }
+  };
+  $('u-save').addEventListener('click', () => save(false));
+  $('u-save-pdf').addEventListener('click', () => save(true));
+};
+
+/* Compress a photo on the phone before saving it (max 1600 px, JPEG 80%). */
+function readPhoto(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * s), h = Math.round(img.height * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      res({ d: c.toDataURL('image/jpeg', 0.8), w, h });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la imagen')); };
+    img.src = url;
+  });
+}
+/* Checklist items per level (same as /admin and the PDF). */
+window.BFC_ITEMS = {
+  wash:   ['Full wash and cleaning','Brake & gear setup','Chain & cable lubrication','Air calibration'],
+  level2: ['Bearings check','Re-grease seatpost','Pistons lubrication','Torque check','Tire fitting','Rust-free screws','General diagnostic','Pulley greasing'],
+  level3: ['Complete bike disassembly','Headset greasing','Bottom bracket greasing','Hubs greasing','Hub core greasing','Fine-tune adjustments','Suspension diagnostic'],
+  other:  [],
+};
 
 /* ---------- garage ---------- */
 let garageQ = '', garageCat = 'all';
@@ -424,20 +761,24 @@ RENDER.garage = () => {
   const mode = views.garage || 'grid';
   const cats = [['all', 'Todas'], ['wash', "W&L"], ['level2', 'L2'], ['level3', 'L3'], ['other', 'Otro']];
   return `
-    <div class="search">${ICON_SEARCH}<input id="gq" placeholder="Buscar por marca, modelo, cliente…" value="${esc(garageQ)}" autocomplete="off"></div>
+    <div class="search">${ICON_SEARCH}<input id="gq" placeholder="Buscar por marca, modelo, cliente, teléfono, zona…" value="${esc(garageQ)}" autocomplete="off"></div>
     <div class="chips" id="gcats">${cats.map(([k, t]) => `<button class="chip ${garageCat === k ? 'on' : ''}" data-cat="${k}">${t}</button>`).join('')}</div>
     <div class="toolbar"><span id="gcount"></span>
       <span class="seg"><button data-mode="list" class="${mode === 'list' ? 'on' : ''}" aria-label="Lista">${ICON_LIST}</button><button data-mode="grid" class="${mode === 'grid' ? 'on' : ''}" aria-label="Cuadrícula">${ICON_GRID}</button></span></div>
     <div id="glist"></div>`;
 };
 AFTER.garage = () => {
-  const items = SITE.map(s => ({ id: s.id, title: s.title, cat: s.category, cover: fixPath(s.cover), brand: siteBrand(s.title) }));
+  const local = [...JOBS].filter(j => j.source === 'app').sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(j => {
+    const m = j.media || {}, cov = [...(m.ready || []), ...(m.cassetteAfter || []), ...(m.teardown || []), ...(m.cassetteBefore || [])].find(x => x && x.d);
+    return { id: j.id, job: true, title: `${bikeStr(j)} — ${levelName(j)}`, cat: LEVELS[j.level] ? j.level : 'other', cover: cov ? cov.d : '', brand: j.brand || '', extra: [j.clientName, j.phone, j.location, j.model].join(' ') };
+  });
+  const items = [...local, ...SITE.map(s => ({ id: s.id, title: s.title, cat: s.category, cover: fixPath(s.cover), brand: siteBrand(s.title), extra: '' }))];
   const draw = () => {
     const q = garageQ.toLowerCase().trim(), mode = views.garage || 'grid';
-    const f = items.filter(i => (garageCat === 'all' || i.cat === garageCat) && (!q || (i.title + ' ' + i.brand).toLowerCase().includes(q)));
-    $('gcount').textContent = `${f.length} bicis en la web`;
+    const f = items.filter(i => (garageCat === 'all' || i.cat === garageCat) && (!q || (i.title + ' ' + i.brand + ' ' + i.extra).toLowerCase().includes(q)));
+    $('gcount').textContent = `${f.length} bicis${local.length ? ` · ${local.length} nuevas desde la app` : ' en la web'}`;
     $('glist').className = mode === 'grid' ? 'grid' : 'list';
-    $('glist').innerHTML = f.length ? f.map(i => `<button class="tile" data-act="site" data-id="${esc(i.id)}"><div class="img" style="background-image:url('${esc(i.cover)}')"></div><div class="t"><b>${esc(i.title)}</b><span class="pill ${esc(i.cat)}">${esc(lv(i.cat).short)}</span></div></button>`).join('')
+    $('glist').innerHTML = f.length ? f.map(i => `<button class="tile" data-act="${i.job ? 'job' : 'site'}" data-id="${esc(i.id)}">${i.job ? '<span class="newtag">NUEVA</span>' : ''}<div class="img" style="background-image:url('${esc(i.cover)}')"></div><div class="t"><b>${esc(i.title)}</b><span class="pill ${esc(i.cat)}">${esc(lv(i.cat).short)}</span></div></button>`).join('')
       : `<div class="empty">${SITE.length ? 'Nada coincide con tu búsqueda.' : 'No se pudo cargar el portafolio. Revisa la conexión.'}</div>`;
   };
   $('gq').addEventListener('input', (e) => { garageQ = e.target.value; draw(); });

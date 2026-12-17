@@ -387,6 +387,7 @@ const ACT = {
   lock(){ sessionStorage.removeItem('bfc_unlocked'); closeSheet(); lockMode(); },
   cloud(){ closeSheet(); setTimeout(() => cloudSheet(), 50); },
   chpass(){ closeSheet(); setTimeout(recoverySheet, 50); },
+  publish(a){ window.PUB && PUB.open(a.dataset.id); },
   sync(){ closeSheet(); runSync(true); },
   async backup(){ try { toast('Preparando copia…'); const d = await Cloud.backup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `bicifull-nube-${todayISO()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); toast('Copia descargada'); if(current === 'home') go('home'); } catch(e){ toast(e.message || 'Error en la copia'); } },
   async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
@@ -459,6 +460,7 @@ function openJob(id){
       <button class="btn ghost" data-act="pdf" data-id="${esc(j.id)}">Descargar PDF</button>
       ${n ? `<button class="btn ghost" data-act="wa" data-n="${n}" data-t="${esc(thanksMsg(j))}">WhatsApp + reseña</button>` : ''}
       <button class="btn ghost" data-act="edit" data-id="${esc(j.id)}">Editar</button>
+      ${j.web !== 'done' ? `<button class="btn ghost" data-act="publish" data-id="${esc(j.id)}">Publicar en la web</button>` : ''}
     </div>
     ${reviewLink() ? '' : '<p class="meta" style="margin-top:12px">Tip: pon tu link de reseñas de Google en /admin → Ajustes y se agrega solo al mensaje de WhatsApp.</p>'}`);
 }
@@ -965,5 +967,6 @@ function enterApp(){
 if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {}));
 </script>
 <script src="calendar.js"></script>
+<script src="publish.js"></script>
 </body>
 </html>

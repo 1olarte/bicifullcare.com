@@ -233,7 +233,22 @@ async function backup(){
   return out;
 }
 
+/* ---------- web portfolio publishing ---------- */
+async function uploadWeb(path, blob){ const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true }); if(error) throw error; return path; }
+async function invoke(name, body){
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if(error){ let msg = error.message; try { const j = await error.context.json(); msg = j.error || msg; } catch(e){} throw new Error(msg); }
+  return data;
+}
+async function blobFor(m){
+  if(m.blob) return m.blob;
+  if(m.d) return dataUrlToBlob(m.d);
+  if(m.path){ if(!urlFor(m.path)) await signedUrls([m.path]); return await (await fetch(urlFor(m.path))).blob(); }
+  throw new Error('Archivo no disponible');
+}
+
 window.Cloud = {
+  uploadWeb, invoke, blobFor,
   init, signIn, signUp, signOut, syncAppts, resetPassword, updatePassword, get recovery(){ return recovery; }, isAdmin, sync, urlFor, signedUrls, ensureData, backup,
   get session(){ return session; }, get email(){ return session?.user?.email || ''; }, get busy(){ return !!syncing; },
   MAX_UPLOAD,

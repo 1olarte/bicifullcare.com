@@ -11,6 +11,8 @@ const URL_CACHE_KEY = 'bfc_cloud_urls_v1';
 const SLOTS = ['cassetteBefore','cassetteAfter','ready','teardown','teardownVideo','other'];
 
 let sb = null, session = null, admin = null, syncing = null;
+// Opened from a "reset password" email? (read before the app touches the URL hash)
+let recovery = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
 let urlCache = (() => { try { return JSON.parse(localStorage.getItem(URL_CACHE_KEY)) || {}; } catch(e){ return {}; } })();
 const saveUrlCache = () => { try { localStorage.setItem(URL_CACHE_KEY, JSON.stringify(urlCache)); } catch(e){} };
 
@@ -21,7 +23,7 @@ function client(){
 async function init(){
   if(!client()) return null;
   try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
-  sb.auth.onAuthStateChange((_e, s) => { session = s; admin = null; });
+  sb.auth.onAuthStateChange((e, s) => { session = s; admin = null; if(e === 'PASSWORD_RECOVERY') recovery = true; });
   return session;
 }
 async function isAdmin(){
@@ -35,6 +37,8 @@ async function signUp(email, password){
   const { data, error } = await client().auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/app/' } });
   if(error) throw error; session = data.session; admin = null; return data;
 }
+async function resetPassword(email){ const { error } = await client().auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/app/' }); if(error) throw error; }
+async function updatePassword(password){ const { error } = await client().auth.updateUser({ password }); if(error) throw error; recovery = false; }
 async function signOut(){ await client()?.auth.signOut(); session = null; admin = null; }
 
 /* ---------- media ---------- */
@@ -192,7 +196,7 @@ async function backup(){
 }
 
 window.Cloud = {
-  init, signIn, signUp, signOut, isAdmin, sync, urlFor, signedUrls, ensureData, backup,
+  init, signIn, signUp, signOut, resetPassword, updatePassword, get recovery(){ return recovery; }, isAdmin, sync, urlFor, signedUrls, ensureData, backup,
   get session(){ return session; }, get email(){ return session?.user?.email || ''; }, get busy(){ return !!syncing; },
   MAX_UPLOAD,
 };

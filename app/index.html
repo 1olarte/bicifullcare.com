@@ -507,6 +507,16 @@ async function runSync(manual){
 const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(false), 800); };
 addEventListener('online', syncSoon);
 function rerender(){ if(!$('sheet').classList.contains('show') && current !== 'upload') go(current); }
+function recoverySheet(){
+  openSheet(`<h2 style="font-size:18px;margin-bottom:6px">Nueva contraseña de la nube</h2>
+    <form id="rc-form"><div class="f"><label>Nueva contraseña (mínimo 8)</label><input id="rc-pass" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn wide" type="submit">Guardar contraseña</button><div class="err" id="rc-err"></div></form>`);
+  $('rc-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await Cloud.updatePassword($('rc-pass').value); closeSheet(); toast('Contraseña cambiada'); runSync(true); }
+    catch(err){ $('rc-err').textContent = err.message; }
+  });
+}
 function cloudSheet(msg){
   if(Cloud.session){
     const last = +localStorage.getItem('bfc_cloud_last_sync') || 0, lastB = +localStorage.getItem('bfc_cloud_last_backup') || 0;
@@ -526,7 +536,14 @@ function cloudSheet(msg){
       <div class="f"><label>Contraseña (mínimo 8)</label><input id="cl-pass" type="password" autocomplete="current-password" minlength="8" required></div>
       <div class="row2"><button class="btn" type="submit" data-mode="in">Entrar</button><button class="btn ghost" type="submit" data-mode="up">Crear cuenta</button></div>
       <div class="err" id="cl-err"></div>
+      <button class="btn ghost sm" type="button" id="cl-forgot" style="margin-top:6px;border:none;text-decoration:underline;color:var(--dim)">¿Olvidaste la contraseña?</button>
     </form>`);
+  $('cl-forgot').addEventListener('click', async () => {
+    const email = $('cl-email').value.trim();
+    if(!email) return $('cl-err').textContent = 'Escribe tu correo arriba y vuelve a tocar aquí.';
+    try { await Cloud.resetPassword(email); cloudSheet('Te enviamos un correo para cambiar la contraseña. Ábrelo en este mismo dispositivo.'); }
+    catch(err){ $('cl-err').textContent = err.message; }
+  });
   let mode = 'in';
   $('cl-form').querySelectorAll('button').forEach(b => b.addEventListener('click', () => mode = b.dataset.mode));
   $('cl-form').addEventListener('submit', async (e) => {
@@ -929,6 +946,7 @@ function enterApp(){
   $('lock').hidden = true; $('app').hidden = false;
   const h = location.hash.slice(1);
   go(TITLES[h] ? h : 'home');
+  if(window.Cloud && Cloud.recovery && Cloud.session) setTimeout(recoverySheet, 300);
 }
 
 /* ========================================================= boot */
@@ -941,7 +959,7 @@ function enterApp(){
   hideSplash();
   if(window.Cloud && Cloud.session) syncSoon();
 })();
-if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
+if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {}));
 </script>
 </body>
 </html>

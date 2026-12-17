@@ -1,7 +1,7 @@
 /* Bicifull Care private app: service worker.
    Caches only the small app shell. Photos and videos (batch*, video, cert-media, images/gallery…)
    are NEVER cached here: they always come from the network. */
-const VERSION = 'bfc-app-v3';
+const VERSION = 'bfc-app-v4';
 const SHELL = ['/app/', '/app/index.html', '/app/manifest.webmanifest', '/images/icon-192.png', '/images/icon-512.png', '/images/logo.png', '/app/report.js', '/admin/jspdf.umd.min.js', '/app/cloud.js', '/app/vendor/supabase.js'];
 const DATA = ['/portfolio-manifest.json'];
 
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   if (!isShell && !isData) return;                          // media and everything else: network only, never cached
   // Network first so updates show up; cache as offline fallback.
   e.respondWith(
-    fetch(req).then((res) => {
+    fetch(req, { cache: 'no-cache' }).then((res) => {   // always ask GitHub Pages for the latest version
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/app/index.html')))

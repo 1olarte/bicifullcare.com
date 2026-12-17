@@ -8,6 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const HOSTS = { instagram: "https://graph.instagram.com/v26.0", facebook: "https://graph.facebook.com/v26.0" } as const;
 type Host = keyof typeof HOSTS;
+const DEFAULT_IG_ID = "17841428133953736"; // @bicifullcare
 const TZ_OFFSET_H = 4; // Abu Dhabi (UTC+4, no DST)
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -142,19 +143,22 @@ Deno.serve(async (req) => {
       case "connect": {
         const token = String(body.token || "").trim();
         if (!token) return json({ error: "Falta el token" }, 400);
+        // Try every way Meta's token kinds identify the account; keep the reasons for the error message.
+        const errs: string[] = [];
         let host: Host = "instagram", igId = "", username = "";
-        try {
-          const me = await ig("/me", token, { fields: "user_id,username", }, "GET", "instagram");
-          igId = String(me.user_id || me.id); username = me.username;
-        } catch (_) {
-          // Unified Login / system-user token: find the Instagram account it was granted.
-          host = "facebook";
+        const tryStep = async (label: string, fn: () => Promise<void>) => { if (igId && username) return; try { await fn(); } catch (e) { errs.push(`${label}: ${(e as Error).message}`); console.error("connect", label, (e as Error).message); } };
+        await tryStep("ig /me", async () => { const me = await ig("/me", token, { fields: "user_id,username" }, "GET", "instagram"); host = "instagram"; igId = String(me.user_id || me.id); username = me.username; });
+        await tryStep("fb debug_token", async () => {
           const dbg = await ig("/debug_token", token, { input_token: token }, "GET", "facebook");
           const scopes = (dbg.data?.granular_scopes || []) as { scope: string; target_ids?: string[] }[];
-          igId = (scopes.find((x) => x.scope === "instagram_content_publish")?.target_ids || scopes.find((x) => x.scope === "instagram_basic")?.target_ids || [])[0] || String(body.igUserId || "");
-          if (!igId) throw new Error("El token no tiene acceso a ninguna cuenta de Instagram");
-          username = (await ig(`/${igId}`, token, { fields: "username" }, "GET", "facebook")).username;
-        }
+          const id = (scopes.find((x) => x.scope === "instagram_content_publish")?.target_ids || scopes.find((x) => x.scope === "instagram_basic")?.target_ids || [])[0];
+          if (!id) throw new Error("sin cuenta de Instagram en el token");
+          username = (await ig(`/${id}`, token, { fields: "username" }, "GET", "facebook")).username; host = "facebook"; igId = id;
+        });
+        const known = String(body.igUserId || DEFAULT_IG_ID);
+        await tryStep("fb id", async () => { username = (await ig(`/${known}`, token, { fields: "username" }, "GET", "facebook")).username; host = "facebook"; igId = known; });
+        await tryStep("ig id", async () => { username = (await ig(`/${known}`, token, { fields: "username" }, "GET", "instagram")).username; host = "instagram"; igId = known; });
+        if (!igId || !username) return json({ error: "No se pudo usar el token. " + errs.join(" | ") }, 400);
         const row = { id: 1, token, host, ig_user_id: igId, username, token_refreshed_at: new Date().toISOString(), updated_at: new Date().toISOString() };
         const { error } = await admin.from("ig_account").upsert(row);
         if (error) throw error;

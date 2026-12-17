@@ -236,6 +236,8 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-body"></div></div>
 <div id="toast" role="status"></div>
 
+<script src="vendor/supabase.js"></script>
+<script src="cloud.js"></script>
 <script>
 /* ========================================================= shared with /admin (same origin) */
 const LEVELS = {
@@ -374,7 +376,8 @@ function openMore(){
     <h2 style="font-size:18px;margin-bottom:14px">Más</h2>
     <button class="menu-item" data-act="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Post now<small>Publicar y programar en Instagram</small></span><span class="soon">En construcción</span></button>
     <button class="menu-item" data-act="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Shop<small>Pedidos de productos</small></span><span class="soon">Muy pronto</span></button>
-    <a class="menu-item" href="../admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>Panel /admin<small>Registrar trabajos e invoice PDF (mientras llega la Fase 2)</small></span></a>
+    <button class="menu-item" data-act="cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/></svg><span>Nube<small>${window.Cloud && Cloud.session ? 'Conectado · sincronizar y copia de seguridad' : 'Conectar para usar el teléfono y el computador'}</small></span></button>
+    <a class="menu-item" href="../admin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>Panel /admin<small>Panel anterior (copias de seguridad locales y ajustes)</small></span></a>
     <a class="menu-item" href="../" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Ver la web pública<small>bicifullcare.com</small></span></a>
     <button class="menu-item" data-act="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bloquear</span></button>`);
 }
@@ -382,6 +385,10 @@ const ACT = {
   post(){ closeSheet(); openSheet(phaseCard('Post now · Instagram', 'Fase 6', 'Aquí verás qué servicios ya están publicados, cuáles faltan y cuáles están programados (1 post al día, entre 11 am y 5 pm), con descripciones al estilo de tus últimas 50 publicaciones.', ['Conectar la cuenta profesional de Instagram', 'Programación diaria automática', 'Descripciones generadas con IA'])); },
   shop(){ closeSheet(); openSheet(`<div style="text-align:center;padding:30px 0 20px"><div style="font-size:40px">🛍️</div><h2 style="margin:10px 0 6px">Muy pronto</h2><p class="meta">Aquí verás los pedidos de productos y los datos de cada cliente.</p></div>`); },
   lock(){ sessionStorage.removeItem('bfc_unlocked'); closeSheet(); lockMode(); },
+  cloud(){ closeSheet(); setTimeout(() => cloudSheet(), 50); },
+  sync(){ closeSheet(); runSync(true); },
+  async backup(){ try { toast('Preparando copia…'); const d = await Cloud.backup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `bicifull-nube-${todayISO()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500); toast('Copia descargada'); if(current === 'home') go('home'); } catch(e){ toast(e.message || 'Error en la copia'); } },
+  async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
   job(a){ openJob(a.dataset.id); },
   client(a){ openClient(a.dataset.key); },
   site(a){ openSite(a.dataset.id); },
@@ -411,7 +418,7 @@ RENDER.home = () => {
       <div class="stat"><b>${income.toLocaleString('en')}</b><span>AED este mes</span></div>
       <div class="stat"><b>${due}</b><span>Por agendar (7 días)</span></div>
     </div>
-    ${(() => { const n = JOBS.filter(j => j.sync === 'pending').length; return n ? `<div class="hintbox" style="margin:14px 0 0"><span>${n} servicio${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'} en el teléfono, listo${n === 1 ? '' : 's'} para subir a la nube cuando conectemos Supabase (Fase 3).</span></div>` : ''; })()}
+    ${homeBanner()}
     <div class="sec">Últimos servicios</div>
     ${recent.length ? recent.map(jobCard).join('') : `<div class="empty">Aún no hay servicios en este teléfono.<br>Toca <b>+ Upload</b> para registrar el primero.</div>`}`;
 };
@@ -423,8 +430,9 @@ function jobCard(j){
     <div style="margin-top:7px"><span class="pill ${l.cls}">${esc(levelName(j))}</span>${j.value ? `<span class="pill">${esc(j.value)} AED</span>` : ''}</div>
   </div></div></button>`;
 }
-function mediaSrc(m){ if(!m) return ''; if(typeof m === 'string') return m; if(m.d) return m.d; if(m.blob){ m._url = m._url || URL.createObjectURL(m.blob); return m._url; } return m.src || ''; }
-function mediaEl(m){ return m && m.blob ? `<video src="${esc(mediaSrc(m))}" controls playsinline preload="metadata"></video>` : `<img src="${esc(mediaSrc(m))}" alt="">`; }
+function mediaSrc(m){ if(!m) return ''; if(typeof m === 'string') return m; if(m.d) return m.d; if(m.blob){ m._url = m._url || URL.createObjectURL(m.blob); return m._url; } if(m.path) return window.Cloud ? Cloud.urlFor(m.path) : ''; return m.src || ''; }
+const isVideo = (m) => !!(m && (m.blob || m.kind === 'video' || /^video/.test(m.type || '')));
+function mediaEl(m){ return isVideo(m) ? `<video src="${esc(mediaSrc(m))}" controls playsinline preload="metadata"></video>` : `<img src="${esc(mediaSrc(m))}" alt="">`; }
 function openJob(id){
   const j = JOBS.find(x => x.id === id); if(!j) return;
   const l = lv(j.level), n = waNumber(j.phone);
@@ -462,6 +470,7 @@ async function makePdf(id, share){
   try {
     toast('Generando PDF…');
     await loadScript('../admin/jspdf.umd.min.js'); await loadScript('report.js');
+    for(const m of [...(j.photosBefore || []), ...(j.photosAfter || [])]) if(m && !m.d && m.path) await Cloud.ensureData(m);
     ({ doc, filename } = await window.BFCReport.build(j));
   } catch(err){ toast('Error al crear el PDF'); console.error(err); return; }
   if(share){
@@ -471,6 +480,65 @@ async function makePdf(id, share){
     } catch(err){ if(err.name === 'AbortError') return; /* NotAllowedError etc.: fall back to download */ }
   }
   doc.save(filename); toast('PDF listo');
+}
+
+function homeBanner(){
+  const n = JOBS.filter(j => j.sync !== 'synced').length;
+  if(!window.Cloud || !Cloud.session) return `<div class="hintbox" style="margin:14px 0 0"><span>${n ? `${n} servicio${n === 1 ? '' : 's'} solo en este dispositivo. ` : ''}Conecta la nube para tener todo en el teléfono y el computador.</span><button class="btn sm" data-act="cloud">Conectar</button></div>`;
+  const lastB = +localStorage.getItem('bfc_cloud_last_backup') || 0;
+  if(n) return `<div class="hintbox" style="margin:14px 0 0"><span>${n} servicio${n === 1 ? '' : 's'} por subir a la nube. Se suben solos cuando hay conexión.</span><button class="btn sm" data-act="sync">Subir</button></div>`;
+  if(Date.now() - lastB > 7 * 86400e3) return `<div class="hintbox" style="margin:14px 0 0"><span>Toca hacer la copia de seguridad semanal.</span><button class="btn sm" data-act="backup">Descargar</button></div>`;
+  return '';
+}
+
+/* ---------- nube (Supabase) ---------- */
+let syncTimer = null;
+async function runSync(manual){
+  if(!window.Cloud || !Cloud.session) { if(manual) ACT.cloud(); return; }
+  if(!navigator.onLine){ if(manual) toast('Sin conexión: se subirá cuando vuelva'); return; }
+  try {
+    const r = await Cloud.sync({ jobs: JOBS, put: dbPut, waNumber, bikeLabel: bikeStr, onProgress: manual ? toast : null });
+    await reloadJobs();
+    if(manual || r.pushed || r.pulled) toast(`Nube al día · ${r.pushed} subidos · ${r.pulled} recibidos${r.failed ? ` · ${r.failed} con error` : ''}`);
+    if(r.skipped) setTimeout(() => toast(`${r.skipped} video(s) de más de 50 MB quedaron solo en el teléfono`), 2600);
+    if(r.pushed || r.pulled) rerender();
+  } catch(e){ console.error(e); if(manual) toast(e.message || 'Error al sincronizar'); }
+}
+const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync(false), 800); };
+addEventListener('online', syncSoon);
+function rerender(){ if(!$('sheet').classList.contains('show') && current !== 'upload') go(current); }
+function cloudSheet(msg){
+  if(Cloud.session){
+    const last = +localStorage.getItem('bfc_cloud_last_sync') || 0, lastB = +localStorage.getItem('bfc_cloud_last_backup') || 0;
+    openSheet(`<h2 style="font-size:18px;margin-bottom:6px">Nube</h2>
+      <div class="meta" style="margin-bottom:14px">Conectado como <b>${esc(Cloud.email)}</b><br>Última sincronización: ${last ? esc(new Date(last).toLocaleString('es')) : 'nunca'}<br>Última copia de seguridad: ${lastB ? esc(new Date(lastB).toLocaleDateString('es')) : 'nunca'}</div>
+      ${msg ? `<div class="hintbox" style="margin:0 0 14px">${msg}</div>` : ''}
+      <button class="menu-item" data-act="sync"><span>Sincronizar ahora<small>Sube lo pendiente y baja lo nuevo</small></span></button>
+      <button class="menu-item" data-act="backup"><span>Copia de seguridad<small>Descarga todo (clientes, bicis, servicios) en un archivo</small></span></button>
+      <button class="menu-item" data-act="signout"><span>Cerrar sesión de la nube<small>Los datos siguen en este dispositivo</small></span></button>`);
+    return;
+  }
+  openSheet(`<h2 style="font-size:18px;margin-bottom:6px">Conectar la nube</h2>
+    <p class="meta" style="margin:0 0 14px">Con tu cuenta de la nube ves los mismos clientes y servicios en el teléfono y en el computador. Usa siempre el mismo correo.</p>
+    ${msg ? `<div class="hintbox" style="margin:0 0 14px">${msg}</div>` : ''}
+    <form id="cl-form">
+      <div class="f"><label>Correo</label><input id="cl-email" type="email" autocomplete="email" required></div>
+      <div class="f"><label>Contraseña (mínimo 8)</label><input id="cl-pass" type="password" autocomplete="current-password" minlength="8" required></div>
+      <div class="row2"><button class="btn" type="submit" data-mode="in">Entrar</button><button class="btn ghost" type="submit" data-mode="up">Crear cuenta</button></div>
+      <div class="err" id="cl-err"></div>
+    </form>`);
+  let mode = 'in';
+  $('cl-form').querySelectorAll('button').forEach(b => b.addEventListener('click', () => mode = b.dataset.mode));
+  $('cl-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('cl-err').textContent = '';
+    const email = $('cl-email').value.trim(), pw = $('cl-pass').value;
+    try {
+      if(mode === 'up'){ const d = await Cloud.signUp(email, pw); if(!d.session) return cloudSheet('Cuenta creada. Abre el correo de confirmación que te llegó y vuelve aquí para entrar.'); }
+      else await Cloud.signIn(email, pw);
+      if(!(await Cloud.isAdmin())) return cloudSheet('Sesión iniciada, pero tu cuenta aún no tiene acceso a los datos. Avísale a Claude en el chat para activarla.');
+      closeSheet(); toast('Nube conectada'); runSync(true);
+    } catch(err){ $('cl-err').textContent = /Invalid login/i.test(err.message) ? 'Correo o contraseña incorrectos.' : /confirm/i.test(err.message) ? 'Falta confirmar el correo: abre el link que te llegó.' : err.message; }
+  });
 }
 
 /* ---------- clientes ---------- */
@@ -577,7 +645,7 @@ RENDER.upload = () => {
   <div class="sec">5 · Publicar</div>
   <label class="switch">Subir al portafolio de la web<input type="checkbox" id="u-web" ${j ? (j.web === 'no' ? '' : 'checked') : 'checked'}></label>
   <label class="switch">Dejar pendiente para Instagram<input type="checkbox" id="u-ig" ${j ? (j.ig === 'no' ? '' : 'checked') : 'checked'}></label>
-  <div class="meta">Se publican cuando lleguen las Fases 3 (web) y 6 (Instagram). Quedan marcados desde ya.</div>
+  <div class="meta">El servicio se sube a la nube al guardar. La publicación en la web e Instagram llega en los próximos pasos; quedan marcados desde ya.</div>
 
   <div class="savebar"><button class="btn ghost" type="button" id="u-save">Guardar</button><button class="btn" type="button" id="u-save-pdf">Guardar + invoice</button></div>`;
 };
@@ -680,7 +748,7 @@ AFTER.upload = () => {
 
   /* ---- fotos y videos ---- */
   const drawSlot = (k) => {
-    $('m-' + k).innerHTML = F.media[k].map((m, i) => `<div class="th">${m.blob ? `<video src="${esc(mediaSrc(m))}" muted playsinline preload="metadata"></video><span class="vbadge">VIDEO</span>` : `<img src="${esc(mediaSrc(m))}" alt="">`}<button class="x" type="button" data-rm="${k}:${i}">×</button></div>`).join('');
+    $('m-' + k).innerHTML = F.media[k].map((m, i) => `<div class="th">${isVideo(m) ? `<video src="${esc(mediaSrc(m))}" muted playsinline preload="metadata"></video><span class="vbadge">VIDEO</span>` : `<img src="${esc(mediaSrc(m))}" alt="">`}<button class="x" type="button" data-rm="${k}:${i}">×</button></div>`).join('');
   };
   MEDIA.forEach(([k]) => drawSlot(k));
   document.querySelectorAll('input[data-slot]').forEach(inp => inp.addEventListener('change', async (e) => {
@@ -689,6 +757,7 @@ AFTER.upload = () => {
       try {
         if(f.type.startsWith('video/')){
           if(f.size > 300 * 1024 * 1024){ toast('Video muy pesado (máx. 300 MB)'); continue; }
+          if(f.size > Cloud.MAX_UPLOAD) toast('Video de más de 50 MB: queda en el teléfono, no sube a la nube');
           F.media[k].push({ blob: f, type: f.type, name: f.name, size: f.size });
         } else F.media[k].push(await readPhoto(f));
       } catch(err){ toast(err.message); }
@@ -726,6 +795,7 @@ AFTER.upload = () => {
       toast(j ? 'Cambios guardados' : 'Servicio guardado');
       go('home'); openJob(job.id);
       if(withPdf) makePdf(job.id, true);
+      syncSoon();
     } catch(err){ console.error(err); toast('Error al guardar: ' + err.message); btns.forEach(b => b.disabled = false); }
   };
   $('u-save').addEventListener('click', () => save(false));
@@ -864,11 +934,12 @@ function enterApp(){
 /* ========================================================= boot */
 (async function boot(){
   const minSplash = new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1900));
-  [JOBS, SITE] = await Promise.all([loadJobs(), loadSite()]);
+  [JOBS, SITE] = await Promise.all([loadJobs(), loadSite(), window.Cloud ? Cloud.init().catch(() => null) : null]);
   updateBadge();
   await minSplash;
   if(sessionStorage.getItem('bfc_unlocked') === '1') enterApp(); else lockMode();
   hideSplash();
+  if(window.Cloud && Cloud.session) syncSoon();
 })();
 if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
 </script>

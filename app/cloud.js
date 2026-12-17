@@ -108,7 +108,7 @@ async function pushJob(j, waNumber, bikeLabel){
     date: j.date, value: j.value == null || j.value === '' ? null : Number(j.value), show_price: j.showPrice !== false,
     notes: j.notes || null, checklist: j.checklist || {}, extras: j.extras || [], conditions: j.conditions || {}, parts: j.parts || null,
     bike_use: j.use || null, next_date: j.nextDate || null, next_dismissed: !!j.nextDismissed, reco: j.reco || null,
-    media: out, web_status: j.web || 'pending', ig_status: j.ig || 'pending', source: j.source || 'admin',
+    media: out, web_status: j.web || 'pending', ig_status: j.ig || 'pending', ig_caption: j.igCaption || null, source: j.source || 'admin',
     created_at: new Date(j.createdAt || Date.now()).toISOString(),
   };
   const { data: sv, error } = await sb.from('services').upsert(row).select('updated_at').single();
@@ -140,7 +140,7 @@ function rowToJob(r, local){
     conditions: r.conditions || {}, parts: r.parts || '', notes: r.notes || '', use: r.bike_use || 'normal',
     nextDate: r.next_date || '', reco: r.reco || '', value: r.value == null ? null : Number(r.value), showPrice: r.show_price !== false,
     media, photosBefore: media.cassetteBefore || [], photosAfter: [...(media.cassetteAfter || []), ...(media.ready || [])],
-    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status,
+    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status, igCaption: r.ig_caption || '',
     sync: 'synced', cloud: { clientId: r.client_id, bikeId: r.bike_id }, cloudUpdated: r.updated_at,
   };
 }

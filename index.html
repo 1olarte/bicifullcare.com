@@ -551,6 +551,14 @@ body.svc-lock{overflow:hidden;}
 @media(max-width:720px){.hero{padding-bottom:84px;}}
 /* FEAT:END conv-css */
 </style>
+<style>
+/* FEAT:START cert-roll */
+.cert-mq{margin:0 -24px 18px;}
+.cert-mq .cert-mq-card{flex:0 0 auto;width:200px;margin-right:12px;cursor:pointer;}
+.cert-mq .cpc-title{font-size:12.5px;}
+.cert-mq .cpc-provider{display:block;}
+/* FEAT:END cert-roll */
+</style>
 </head>
 <body id="body">
 <!-- ND:START sprite -->
@@ -847,30 +855,54 @@ body.svc-lock{overflow:hidden;}
       <p class="lang-block" data-lang="en">45+ certifications from Shimano T.E.C., Park Tool School, CIMA, AIMPB and specialized suspension training.</p>
       <p class="lang-block" data-lang="ar" hidden>أكثر من 45 شهادة من Shimano T.E.C. وPark Tool School وCIMA وAIMPB وتدريب متخصص في أنظمة التعليق.</p>
     </div>
-    <div class="cert-preview-grid reveal">
-      <div class="cert-preview-card">
-        <img src="cert-media/cert-01-thumb.jpg" loading="lazy" alt="Suspension service certification">
-        <div class="cpc-body">
-          <div class="cpc-title lang-block" data-lang="en">Shock &amp; Suspension Service</div>
-          <div class="cpc-title lang-block" data-lang="ar" hidden>خدمة نظام التعليق</div>
-          <div class="cpc-provider">Thiago Mecânico</div>
-        </div>
+    <div class="mq cert-mq" id="cert-mq" aria-label="Certifications">
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-44-full.jpg')" role="button" tabindex="0" aria-label="AIMPB International Congress — Bogotá 2025">
+        <img src="cert-media/cert-44-thumb.jpg" loading="lazy" alt="AIMPB International Congress — Bogotá 2025" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">AIMPB International Congress — Bogotá 2025</div><div class="cpc-provider">AIMPB</div></div>
       </div>
-      <div class="cert-preview-card">
-        <img src="cert-media/cert-25-thumb.jpg" loading="lazy" alt="Road Di2 drivetrain certification">
-        <div class="cpc-body">
-          <div class="cpc-title lang-block" data-lang="en">Road — Di2 Drivetrain</div>
-          <div class="cpc-title lang-block" data-lang="ar" hidden>دراجة الطريق — نظام Di2</div>
-          <div class="cpc-provider">Shimano T.E.C.</div>
-        </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-01-full.jpg')" role="button" tabindex="0" aria-label="Shock &amp; Suspension Service — FOX / RockShox">
+        <img src="cert-media/cert-01-thumb.jpg" loading="lazy" alt="Shock &amp; Suspension Service — FOX / RockShox" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">Shock &amp; Suspension Service — FOX / RockShox</div><div class="cpc-provider">Thiago Mecânico</div></div>
       </div>
-      <div class="cert-preview-card">
-        <img src="cert-media/cert-20-thumb.jpg" loading="lazy" alt="MTB XTR certification">
-        <div class="cpc-body">
-          <div class="cpc-title lang-block" data-lang="en">MTB — Shimano XTR</div>
-          <div class="cpc-title lang-block" data-lang="ar" hidden>دراجة جبلية — Shimano XTR</div>
-          <div class="cpc-provider">Shimano T.E.C.</div>
-        </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-02-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Software &amp; Firmware Update">
+        <img src="cert-media/cert-02-thumb.jpg" loading="lazy" alt="E-Bike — Software &amp; Firmware Update" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Software &amp; Firmware Update</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-03-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Component Installation">
+        <img src="cert-media/cert-03-thumb.jpg" loading="lazy" alt="E-Bike — Component Installation" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Component Installation</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-04-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Drivetrain Maintenance">
+        <img src="cert-media/cert-04-thumb.jpg" loading="lazy" alt="E-Bike — Drivetrain Maintenance" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Drivetrain Maintenance</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-05-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — General Maintenance">
+        <img src="cert-media/cert-05-thumb.jpg" loading="lazy" alt="E-Bike — General Maintenance" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — General Maintenance</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-06-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Technology Fundamentals">
+        <img src="cert-media/cert-06-thumb.jpg" loading="lazy" alt="E-Bike — Technology Fundamentals" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Technology Fundamentals</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-07-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Urban Technology">
+        <img src="cert-media/cert-07-thumb.jpg" loading="lazy" alt="E-Bike — Urban Technology" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Urban Technology</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-08-full.jpg')" role="button" tabindex="0" aria-label="E-Bike — Error Diagnostics &amp; Troubleshooting">
+        <img src="cert-media/cert-08-thumb.jpg" loading="lazy" alt="E-Bike — Error Diagnostics &amp; Troubleshooting" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">E-Bike — Error Diagnostics &amp; Troubleshooting</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-09-full.jpg')" role="button" tabindex="0" aria-label="Gravel — Products &amp; Technology">
+        <img src="cert-media/cert-09-thumb.jpg" loading="lazy" alt="Gravel — Products &amp; Technology" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">Gravel — Products &amp; Technology</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-10-full.jpg')" role="button" tabindex="0" aria-label="Crank Inspection — Service">
+        <img src="cert-media/cert-10-thumb.jpg" loading="lazy" alt="Crank Inspection — Service" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">Crank Inspection — Service</div><div class="cpc-provider">Shimano T.E.C.</div></div>
+      </div>
+      <div class="cert-preview-card cert-mq-card" onclick="openLightbox('cert-media/cert-11-full.jpg')" role="button" tabindex="0" aria-label="Lazer — Products &amp; Technology">
+        <img src="cert-media/cert-11-thumb.jpg" loading="lazy" alt="Lazer — Products &amp; Technology" draggable="false">
+        <div class="cpc-body"><div class="cpc-title">Lazer — Products &amp; Technology</div><div class="cpc-provider">Shimano T.E.C.</div></div>
       </div>
     </div>
     <a href="certifications/" class="btn btn-outline-full">
@@ -1590,6 +1622,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape' && svcKind) clos
   upd();
 })();
 buildHeroStrip();
+makeMarquee(document.getElementById('cert-mq'), 30);
 /* FEAT:END home-js */
 
   setLang('en');

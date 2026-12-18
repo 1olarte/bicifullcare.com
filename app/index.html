@@ -398,6 +398,7 @@ const ACT = {
   async signout(){ await Cloud.signOut(); closeSheet(); toast('Sesión de la nube cerrada'); go(current); },
   job(a){ openJob(a.dataset.id); },
   client(a){ openClient(a.dataset.key); },
+  editclient(a){ editClientSheet(a.dataset.key); },
   site(a){ openSite(a.dataset.id); },
   pdf(a){ makePdf(a.dataset.id, false); },
   share(a){ makePdf(a.dataset.id, true); },
@@ -601,8 +602,54 @@ function openClient(key){
   const n = waNumber(c.phone);
   openSheet(`
     <div class="row-c"><div class="avatar" style="width:52px;height:52px;font-size:18px">${esc(initials(c.name))}</div><div class="grow"><h2 style="font-size:20px">${esc(c.name)}</h2><div class="meta">${esc(c.phone)}</div></div>
-    ${n ? `<button class="btn sm" data-act="wa" data-n="${n}" data-t="Hi ${esc(firstName(c.name))}, ">WhatsApp</button>` : ''}</div>
+    ${n ? `<button class="btn sm" data-act="wa" data-n="${n}" data-t="Hi ${esc(firstName(c.name))}, ">WhatsApp</button>` : ''}
+    <button class="btn sm ghost" data-act="editclient" data-key="${esc(c.key)}">✏️ Editar</button></div>
+    ${c.jobs[0]?.location ? `<div class="meta" style="margin-top:6px">📍 ${esc(c.jobs[0].location)}</div>` : ''}
     ${[...c.bikes.values()].map(b => `<div class="sec">${esc(b.name)}</div>${b.jobs.map(jobCard).join('')}`).join('')}`);
+}
+
+/* Edit a client once: name, phone and location change in every service of that client
+   (phone, cloud and calendar), instead of editing each service. */
+function editClientSheet(key){
+  const c = clientsFromJobs().find(x => x.key === key); if(!c) return;
+  const loc0 = c.jobs.find(j => j.location)?.location || '';
+  openSheet(`<h2 style="margin:0 0 4px">Editar cliente</h2>
+    <p class="meta" style="margin:0 0 14px">Los cambios se aplican a sus ${c.jobs.length} servicio${c.jobs.length === 1 ? '' : 's'} y a sus citas.</p>
+    <form id="ec-form">
+      <div class="f"><label>Nombre *</label><input id="ec-name" autocomplete="off" required value="${esc(c.name)}"></div>
+      <div class="f"><label>Teléfono / WhatsApp</label><input id="ec-phone" inputmode="tel" placeholder="+971 5X XXX XXXX" value="${esc(c.phone)}"></div>
+      <div id="ec-match" class="meta"></div>
+      <div class="f"><label>Ubicación (zona o dirección)</label><input id="ec-loc" placeholder="Ej: Al Reem Island, Shams Tower" value="${esc(loc0)}"></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" type="button" id="ec-cancel" style="flex:1">Cancelar</button><button class="btn" id="ec-save" style="flex:2">Guardar</button></div>
+    </form>`);
+  const others = () => { const n = waNumber($('ec-phone').value); return n ? clientsFromJobs().find(x => x.key !== key && x.key === n) : null; };
+  const check = () => { const o = others(); $('ec-match').innerHTML = o ? `Ese teléfono ya es de <b>${esc(o.name)}</b>. Al guardar, los dos quedan como un solo cliente.` : ''; $('ec-save').textContent = o ? 'Guardar y unir' : 'Guardar'; };
+  $('ec-phone').addEventListener('input', check);
+  $('ec-cancel').addEventListener('click', () => openClient(key));
+  $('ec-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('ec-name').value.trim(), phone = $('ec-phone').value.trim(), loc = $('ec-loc').value.trim();
+    if(!name){ toast('Escribe el nombre'); return; }
+    $('ec-save').disabled = true;
+    try {
+      const locChanged = loc !== loc0;
+      for(const j of c.jobs){
+        j.clientName = name; j.phone = phone;
+        if(locChanged){ j.location = loc; j.geo = null; }   // old GPS point no longer matches
+        if(j.cloud?.clientId) j.clientRenamed = true;   // cloud.js updates the same client row instead of creating a new one
+        j.sync = 'pending';
+        await dbPut(j);
+      }
+      if(window.CAL && CAL.renameClient) await CAL.renameClient(key, { clientName: name, phone });
+      await reloadJobs();
+      const nk = waNumber(phone) || name.toLowerCase();
+      toast('Cliente actualizado');
+      syncSoon();
+      if(current === 'clients') go('clients');
+      openClient(clientsFromJobs().find(x => x.key === nk) ? nk : key);
+    } catch(err){ console.error(err); toast(err.message || 'No se pudo guardar'); $('ec-save').disabled = false; }
+  });
+  check();
 }
 
 /* ---------- upload (Fase 2) ---------- */

@@ -44,9 +44,17 @@ async function signOut(){ await client()?.auth.signOut(); session = null; admin 
 /* ---------- media ---------- */
 function dataUrlToBlob(d){ const [h, b] = d.split(','); const mime = (h.match(/:(.*?);/) || [])[1] || 'image/jpeg'; const bin = atob(b); const u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); }
 function extOf(type){ return /png/.test(type) ? 'png' : /webp/.test(type) ? 'webp' : /quicktime/.test(type) ? 'mov' : /video/.test(type) ? 'mp4' : 'jpg'; }
+// Read the bytes now. A video picked on iPhone and kept in IndexedDB can come back empty
+// (upload fails with "No content provided"): return null for those.
+async function solid(b){
+  if(!b) return null;
+  try { const buf = await b.arrayBuffer(); return buf.byteLength ? new Blob([buf], { type: b.type || 'application/octet-stream' }) : null; }
+  catch(e){ console.warn('unreadable blob', e); return null; }
+}
 async function uploadItem(jobId, slot, i, m){
-  if(m.path || m.tooBig) return;
-  const blob = m.blob || (m.d ? dataUrlToBlob(m.d) : null); if(!blob) return;
+  if(m.path || m.tooBig || m.lost) return;
+  const blob = m.blob ? await solid(m.blob) : (m.d ? dataUrlToBlob(m.d) : null);
+  if(!blob){ if(m.blob) m.lost = true; return; }
   if(blob.size > MAX_UPLOAD){ m.tooBig = true; return; }
   const path = `services/${jobId}/${slot}-${i}-${Math.random().toString(36).slice(2, 8)}.${extOf(blob.type)}`;
   const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'application/octet-stream', upsert: true });
@@ -104,7 +112,7 @@ async function pushJob(j, waNumber, bikeLabel){
   let skipped = 0;
   for(const slot of Object.keys(media)){
     const arr = media[slot] || [];
-    for(let i = 0; i < arr.length; i++){ if(typeof arr[i] === 'object' && arr[i]){ await uploadItem(j.id, slot, i, arr[i]); if(arr[i].tooBig) skipped++; } }
+    for(let i = 0; i < arr.length; i++){ if(typeof arr[i] === 'object' && arr[i]){ await uploadItem(j.id, slot, i, arr[i]); if(arr[i].tooBig || arr[i].lost) skipped++; } }
     out[slot] = arr.filter(m => m && m.path).map(slim);
   }
   // service
@@ -247,8 +255,8 @@ async function invoke(name, body){
   if(error){ let msg = error.message; try { const j = await error.context.json(); msg = j.error || msg; } catch(e){} throw new Error(msg); }
   return data;
 }
-async function blobFor(m){
-  if(m.blob) return m.blob;
+async function blobFor(m){   // null when the file is no longer readable on this phone
+  if(m.blob){ const b = await solid(m.blob); if(b) return b; if(!m.path) return null; m.blob = null; return blobFor(m); }
   if(m.d) return dataUrlToBlob(m.d);
   if(m.path){ if(!urlFor(m.path)) await signedUrls([m.path]); return await (await fetch(urlFor(m.path))).blob(); }
   throw new Error('Archivo no disponible');

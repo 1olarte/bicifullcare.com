@@ -139,10 +139,11 @@ function crop(img, ratio){
   return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
 }
 async function upload(j, sel, step){
-  const out = []; let ratio = null, n = 0;
+  const out = []; let ratio = null, n = 0; upload.lost = 0;
   for(const it of sel){
     n++; step(`Preparando ${n} de ${sel.length}…`);
     const blob = await Cloud.blobFor(it.m);
+    if(!blob){ upload.lost = (upload.lost || 0) + 1; continue; }
     if(it.video){
       if(blob.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
       const ext = /quicktime|mov/i.test(blob.type || it.m.name || '') ? 'mov' : 'mp4';
@@ -153,6 +154,8 @@ async function upload(j, sel, step){
       out.push({ path: await Cloud.uploadWeb(`ig/${j.id}/${String(n).padStart(2, '0')}.jpg`, await crop(img, ratio)), kind: 'photo' });
     }
   }
+  if(!out.length) throw new Error('Los archivos elegidos ya no se pueden leer en este teléfono. Vuelve a agregarlos en Editar.');
+  if(upload.lost) toast(`${upload.lost} video(s) no se pudieron leer en el teléfono y se omitieron`);
   return out;
 }
 

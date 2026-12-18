@@ -52,10 +52,11 @@ function open(id){
     try {
       if(j.sync !== 'synced'){ step('Subiendo a la nube…'); await runSync(false); }
       const base = `web/${j.id}/`, payload = [];
-      let n = 0;
+      let n = 0, lost = 0;
       for(const it of sel){
         n++; step(`Preparando ${n} de ${sel.length}…`);
         const blob = await Cloud.blobFor(it.m);
+        if(!blob){ lost++; continue; }
         if(it.video){
           if(blob.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
           const vp = it.m.path || await Cloud.uploadWeb(`${base}${n}.mp4`, blob);
@@ -67,11 +68,12 @@ function open(id){
           payload.push({ kind: 'photo', path: await Cloud.uploadWeb(`${base}${n}.jpg`, full), thumbPath: await Cloud.uploadWeb(`${base}${n}-thumb.jpg`, thumb) });
         }
       }
+      if(!payload.length) throw new Error('Los archivos elegidos ya no se pueden leer en este teléfono. Vuelve a agregarlos en Editar.');
       step('Publicando en la web…');
       const r = await Cloud.invoke('publish-portfolio', { serviceId: j.id, title, category: $('p-cat').value, items: payload });
       j.web = 'done'; j.webId = r.id; await dbPut(j); await reloadJobs();
       openSheet(`<div style="text-align:center;padding:20px 0 10px"><div style="font-size:40px">✅</div><h2 style="margin:10px 0 6px">Publicado</h2>
-        <p class="meta">Aparece en el portafolio en 1 o 2 minutos, cuando la web termine de actualizarse.</p>
+        <p class="meta">Aparece en el portafolio en 1 o 2 minutos, cuando la web termine de actualizarse.${lost ? ` ${lost} video(s) no se pudieron leer en el teléfono y no se publicaron; vuelve a agregarlos en Editar si los quieres.` : ''}</p>
         <div class="actions" style="justify-content:center"><a class="btn" href="../portfolio/" target="_blank" rel="noopener">Ver portafolio</a></div></div>`);
     } catch(e){ console.error(e); $('p-err').textContent = e.message || 'No se pudo publicar'; btn.disabled = false; btn.textContent = 'Publicar ahora'; }
   });

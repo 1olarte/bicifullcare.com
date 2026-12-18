@@ -512,7 +512,7 @@ async function runSync(manual){
     await reloadJobs();
     if(window.CAL){ const ra = await CAL.sync(); r.pushed += ra.pushed; r.pulled += ra.pulled; }
     if(manual || r.pushed || r.pulled) toast(`Nube al día · ${r.pushed} subidos · ${r.pulled} recibidos${r.failed ? ` · ${r.failed} con error` : ''}`);
-    if(r.skipped) setTimeout(() => toast(`${r.skipped} video(s) de más de 50 MB quedaron solo en el teléfono`), 2600);
+    if(r.skipped) setTimeout(() => toast(`${r.skipped} video(s) no subieron a la nube (más de 50 MB o dañados en el teléfono)`), 2600);
     if(r.pushed || r.pulled) rerender();
   } catch(e){ console.error(e); if(manual) toast(e.message || 'Error al sincronizar'); }
 }
@@ -847,7 +847,9 @@ AFTER.upload = () => {
         if(f.type.startsWith('video/')){
           if(f.size > 300 * 1024 * 1024){ toast('Video muy pesado (máx. 300 MB)'); continue; }
           if(f.size > Cloud.MAX_UPLOAD) toast('Video de más de 50 MB: queda en el teléfono, no sube a la nube');
-          F.media[k].push({ blob: f, type: f.type, name: f.name, size: f.size });
+          // iPhone: a File kept in IndexedDB comes back empty later, so store a real copy of the bytes
+          const blob = new Blob([await f.arrayBuffer()], { type: f.type || 'video/mp4' });
+          F.media[k].push({ blob, type: blob.type, name: f.name, size: blob.size });
         } else F.media[k].push(await readPhoto(f));
       } catch(err){ toast(err.message); }
     }

@@ -78,6 +78,12 @@ async function pushJob(j, waNumber, bikeLabel){
   if(j.location) cRow.location = j.location;
   if(j.geo){ cRow.lat = j.geo.lat; cRow.lng = j.geo.lng; }
   let clientId;
+  // client edited in Clientes: change the same row (name/phone/location) so its bikes and other services follow
+  if(j.clientRenamed && j.cloud?.clientId){
+    if(!j.geo){ cRow.lat = null; cRow.lng = null; }
+    const { error } = await sb.from('clients').update(cRow).eq('id', j.cloud.clientId);
+    if(error && error.code !== '23505') throw error;   // 23505: phone already belongs to another client, services move there below
+  }
   if(phoneNorm){
     const { data, error } = await sb.from('clients').upsert(cRow, { onConflict: 'phone_norm' }).select('id').single();
     if(error) throw error; clientId = data.id;
@@ -113,6 +119,7 @@ async function pushJob(j, waNumber, bikeLabel){
   };
   const { data: sv, error } = await sb.from('services').upsert(row).select('updated_at').single();
   if(error) throw error;
+  delete j.clientRenamed;
   j.cloud = { clientId, bikeId }; j.sync = 'synced'; j.cloudUpdated = sv.updated_at;
   return skipped;
 }

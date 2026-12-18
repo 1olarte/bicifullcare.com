@@ -230,6 +230,10 @@ document.head.appendChild(css);
 window.CAL = {
   async sync(){ if(!window.Cloud || !Cloud.session) return { pushed: 0, pulled: 0 }; const r = await Cloud.syncAppts({ appts: APPTS, put: putAppt, waNumber }); await reloadAppts(); return r; },
   reload: reloadAppts,
+  async renameClient(key, { clientName, phone }){
+    for(const a of APPTS.filter(x => clientKeyOf(x) === key)){ a.clientName = clientName; a.phone = phone; a.sync = 'pending'; await putAppt(a); }
+    await reloadAppts();
+  },
   get appts(){ return APPTS; },
 };
 reloadAppts().then(() => { if(typeof current !== 'undefined' && current === 'calendar') go('calendar'); });

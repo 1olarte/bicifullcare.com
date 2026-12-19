@@ -52,14 +52,17 @@ function open(id){
     try {
       if(j.sync !== 'synced'){ step('Subiendo a la nube…'); await runSync(false); }
       const base = `web/${j.id}/`, payload = [];
-      let n = 0, lost = 0;
+      let n = 0, lost = 0, loud = 0;
       for(const it of sel){
         n++; step(`Preparando ${n} de ${sel.length}…`);
         const blob = await Cloud.blobFor(it.m);
         if(!blob){ lost++; continue; }
         if(it.video){
-          if(blob.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
-          const vp = it.m.path || await Cloud.uploadWeb(`${base}${n}.mp4`, blob);
+          step(`Quitando el sonido del video…`);
+          const silent = window.MUTE ? await MUTE(blob) : null; if(!silent) loud++;
+          const vb = silent || blob;
+          if(vb.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
+          const vp = await Cloud.uploadWeb(`${base}${n}.mp4`, vb);
           const poster = await videoPoster(blob);
           payload.push({ kind: 'video', path: vp, posterPath: await Cloud.uploadWeb(`${base}${n}-poster.jpg`, poster) });
         } else {
@@ -71,9 +74,9 @@ function open(id){
       if(!payload.length) throw new Error('Los archivos elegidos ya no se pueden leer en este teléfono. Vuelve a agregarlos en Editar.');
       step('Publicando en la web…');
       const r = await Cloud.invoke('publish-portfolio', { serviceId: j.id, title, category: $('p-cat').value, items: payload });
-      j.web = 'done'; j.webId = r.id; await dbPut(j); await reloadJobs();
+      j.web = 'done'; j.webId = r.id; j.sync = 'pending'; await dbPut(j); syncSoon(); await reloadJobs();
       openSheet(`<div style="text-align:center;padding:20px 0 10px"><div style="font-size:40px">✅</div><h2 style="margin:10px 0 6px">Publicado</h2>
-        <p class="meta">Aparece en el portafolio en 1 o 2 minutos, cuando la web termine de actualizarse.${lost ? ` ${lost} video(s) no se pudieron leer en el teléfono y no se publicaron; vuelve a agregarlos en Editar si los quieres.` : ''}</p>
+        <p class="meta">Aparece en el portafolio en 1 o 2 minutos, cuando la web termine de actualizarse.${lost ? ` ${lost} video(s) no se pudieron leer en el teléfono y no se publicaron; vuelve a agregarlos en Editar si los quieres.` : ''}${loud ? ` No se pudo quitar el sonido de ${loud} video(s).` : ''}</p>
         <div class="actions" style="justify-content:center"><a class="btn" href="../portfolio/" target="_blank" rel="noopener">Ver portafolio</a></div></div>`);
     } catch(e){ console.error(e); $('p-err').textContent = e.message || 'No se pudo publicar'; btn.disabled = false; btn.textContent = 'Publicar ahora'; }
   });

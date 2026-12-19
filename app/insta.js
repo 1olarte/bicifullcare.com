@@ -139,15 +139,18 @@ function crop(img, ratio){
   return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
 }
 async function upload(j, sel, step){
-  const out = []; let ratio = null, n = 0; upload.lost = 0;
+  const out = []; let ratio = null, n = 0; upload.lost = 0; upload.loud = 0;
   for(const it of sel){
     n++; step(`Preparando ${n} de ${sel.length}…`);
     const blob = await Cloud.blobFor(it.m);
     if(!blob){ upload.lost = (upload.lost || 0) + 1; continue; }
     if(it.video){
-      if(blob.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
-      const ext = /quicktime|mov/i.test(blob.type || it.m.name || '') ? 'mov' : 'mp4';
-      out.push({ path: await Cloud.uploadWeb(`ig/${j.id}/${String(n).padStart(2, '0')}.${ext}`, blob), kind: 'video' });
+      step('Quitando el sonido del video…');
+      const silent = window.MUTE ? await MUTE(blob) : null; if(!silent) upload.loud = (upload.loud || 0) + 1;
+      const vb = silent || blob;
+      if(vb.size > Cloud.MAX_UPLOAD) throw new Error('Hay un video de más de 50 MB. Quítalo o usa uno más corto.');
+      const ext = silent ? 'mp4' : (/quicktime|mov/i.test(blob.type || it.m.name || '') ? 'mov' : 'mp4');
+      out.push({ path: await Cloud.uploadWeb(`ig/${j.id}/${String(n).padStart(2, '0')}.${ext}`, vb), kind: 'video' });
     } else {
       const img = await loadImg(blob);
       if(ratio == null) ratio = Math.min(1.91, Math.max(0.8, img.width / img.height));
@@ -155,6 +158,7 @@ async function upload(j, sel, step){
     }
   }
   if(!out.length) throw new Error('Los archivos elegidos ya no se pueden leer en este teléfono. Vuelve a agregarlos en Editar.');
+  if(upload.loud) setTimeout(() => toast(`No se pudo quitar el sonido de ${upload.loud} video(s)`), 2600);
   if(upload.lost) toast(`${upload.lost} video(s) no se pudieron leer en el teléfono y se omitieron`);
   return out;
 }

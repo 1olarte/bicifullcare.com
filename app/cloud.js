@@ -107,6 +107,11 @@ async function pushJob(j, waNumber, bikeLabel){
     if(hit) bikeId = hit.id;
     else { const { data, error: e2 } = await sb.from('bikes').insert({ client_id: clientId, brand: j.brand || null, model: j.model || null, bike_type: j.bikeType || null }).select('id').single(); if(e2) throw e2; bikeId = data.id; }
   }
+  // bike edited in Garage: rename the same bike row so its other services follow
+  if(j.bikeRenamed && bikeId){
+    const { error } = await sb.from('bikes').update({ brand: j.brand || null, model: j.model || null, bike_type: j.bikeType || null }).eq('id', bikeId);
+    if(error) throw error;
+  }
   // media
   const media = jobMedia(j), out = {};
   let skipped = 0;
@@ -122,12 +127,12 @@ async function pushJob(j, waNumber, bikeLabel){
     date: j.date, value: j.value == null || j.value === '' ? null : Number(j.value), show_price: j.showPrice !== false,
     notes: j.notes || null, checklist: j.checklist || {}, extras: j.extras || [], conditions: j.conditions || {}, parts: j.parts || null,
     bike_use: j.use || null, next_date: j.nextDate || null, next_dismissed: !!j.nextDismissed, reco: j.reco || null,
-    media: out, web_status: j.web || 'pending', ig_status: j.ig || 'pending', ig_caption: j.igCaption || null, source: j.source || 'admin',
+    media: out, web_status: j.web || 'pending', ig_status: j.ig || 'pending', ig_caption: j.igCaption || null, source: j.source || 'admin', web_id: j.webId || null,
     created_at: new Date(j.createdAt || Date.now()).toISOString(),
   };
   const { data: sv, error } = await sb.from('services').upsert(row).select('updated_at').single();
   if(error) throw error;
-  delete j.clientRenamed;
+  delete j.clientRenamed; delete j.bikeRenamed;
   j.cloud = { clientId, bikeId }; j.sync = 'synced'; j.cloudUpdated = sv.updated_at;
   return skipped;
 }
@@ -155,7 +160,7 @@ function rowToJob(r, local){
     conditions: r.conditions || {}, parts: r.parts || '', notes: r.notes || '', use: r.bike_use || 'normal',
     nextDate: r.next_date || '', reco: r.reco || '', value: r.value == null ? null : Number(r.value), showPrice: r.show_price !== false,
     media, photosBefore: media.cassetteBefore || [], photosAfter: [...(media.cassetteAfter || []), ...(media.ready || [])],
-    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status, igCaption: r.ig_caption || '', igScheduledAt: r.ig_scheduled_at || '', igPublishedAt: r.ig_published_at || '', igPermalink: r.ig_permalink || '', igError: r.ig_error || '',
+    nextDismissed: !!r.next_dismissed, web: r.web_status, ig: r.ig_status, igCaption: r.ig_caption || '', igScheduledAt: r.ig_scheduled_at || '', igPublishedAt: r.ig_published_at || '', igPermalink: r.ig_permalink || '', igError: r.ig_error || '', webId: r.web_id || '',
     sync: 'synced', cloud: { clientId: r.client_id, bikeId: r.bike_id }, cloudUpdated: r.updated_at,
   };
 }

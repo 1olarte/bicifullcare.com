@@ -52,7 +52,7 @@ AFTER.garage = () => {
     const f = items.filter(i => (garageCat === 'all' || (garageCat === 'noclient' ? i.sub.includes('in cliente') : i.cat === garageCat)) && (!q || (i.title + ' ' + i.sub + ' ' + i.text).toLowerCase().includes(q)));
     $('gcount').textContent = `${f.length} bicis · ${groups.length} con servicios · ${site.length} solo en la web`;
     $('glist').className = mode === 'grid' ? 'grid' : 'list';
-    $('glist').innerHTML = f.length ? f.map(i => `<button class="tile" data-act="${i.kind === 'bike' ? 'bike' : 'site'}" data-id="${esc(i.id)}"><div class="img" style="background-image:url('${esc(i.cover)}')"></div><div class="t"><b>${esc(i.title)}<span class="sub">${esc(i.sub)}</span></b><span class="pill ${esc(i.cat)}">${esc(lv(i.cat).short)}</span></div></button>`).join('')
+    $('glist').innerHTML = f.length ? f.map(i => `<button class="tile" data-act="${i.kind === 'bike' ? 'bike' : 'site'}" data-id="${esc(i.id)}"><div class="img${i.cover ? '' : ' noimg'}"${i.cover ? ` style="background-image:url('${esc(i.cover)}')"` : ''}></div><div class="t"><b>${esc(i.title)}<span class="sub">${esc(i.sub)}</span></b><span class="pill ${esc(i.cat)}">${esc(lv(i.cat).short)}</span></div></button>`).join('')
       : `<div class="empty">Nada coincide con tu búsqueda.</div>`;
   };
   const chips = $('gcats');

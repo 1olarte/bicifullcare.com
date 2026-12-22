@@ -14,8 +14,8 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MODEL = "claude-opus-5-5";
-// Second model: used when the first one is busy or out of free quota.
-const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+// Tried in order. A healthy answer takes under 10 s; when 3.8 Flash is saturated it hangs, so move on early.
+const GEMINI_TRIES: [model: string, timeoutMs: number][] = [["gemini-3.8-flash", 12000], ["gemini-3.5-flash-lite", 15000], ["gemini-3.8-flash", 20000]];
 const TYPES = ["Road", "MTB", "Gravel", "E-bike", "Urban", "Other"];
 
 const BIKE_SCHEMA = {
@@ -65,16 +65,16 @@ async function geminiBike(key: string, imgs: Img[]) {
     },
   });
   let last = new AiError("Gemini no respondió, intenta de nuevo", 503);
-  for (const model of GEMINI_MODELS) {
+  for (const [model, timeoutMs] of GEMINI_TRIES) {
     let res: Response;
     try {
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body,
-        signal: AbortSignal.timeout(40000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
-    } catch (_) { continue; }   // timeout or network: try the next model
+    } catch (e) { console.error("gemini", model, (e as Error).name); continue; }   // timeout or network: next try
     const r = await res.json().catch(() => ({}));
     if (!res.ok) {
       console.error("gemini", model, res.status, r?.error?.status, r?.error?.message);

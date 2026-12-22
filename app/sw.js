@@ -1,7 +1,7 @@
 /* Bicifull Care private app: service worker.
    Caches only the small app shell. Photos and videos (batch*, video, cert-media, images/gallery…)
    are NEVER cached here: they always come from the network. */
-const VERSION = 'bfc-app-v12';
+const VERSION = 'bfc-app-v13';
 const SHELL = ['/app/', '/app/index.html', '/app/manifest.webmanifest', '/images/icon-192.png', '/images/icon-512.png', '/images/logo.png', '/app/report.js', '/admin/jspdf.umd.min.js', '/app/cloud.js', '/app/vendor/supabase.js', '/app/calendar.js', '/app/publish.js', '/app/ai.js', '/app/insta.js', '/app/mute.js', '/app/services.js', '/app/bikes.js'];
 const DATA = ['/portfolio-manifest.json'];
 

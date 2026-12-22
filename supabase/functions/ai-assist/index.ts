@@ -1,5 +1,6 @@
 // AI helpers for the private app.
-//   mode "bike":    1-4 photos (base64 JPEG) -> { brand, model, type, confidence, notes }
+//   mode "bike":    1-4 photos (base64 JPEG) -> { brand, model, options, type, confidence, notes }
+//                   (+ backup: true when the simpler Gemini model answered)
 //                   Uses Gemini when the GEMINI_API_KEY secret exists, otherwise Claude.
 //   mode "caption": service details (+ optional photo and example captions) -> { caption } (Claude)
 // The keys live only in the GEMINI_API_KEY / ANTHROPIC_API_KEY secrets of this Supabase project.
@@ -14,27 +15,35 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MODEL = "claude-opus-5-5";
-// Tried in order. A healthy answer takes under 10 s; when 3.8 Flash is saturated it hangs, so move on early.
-const GEMINI_TRIES: [model: string, timeoutMs: number][] = [["gemini-3.8-flash", 12000], ["gemini-3.5-flash-lite", 15000], ["gemini-3.8-flash", 20000]];
+// Tried in order, best at telling versions apart first. A saturated model answers 503 or hangs, so move on early.
+const GEMINI_TRIES: [model: string, timeoutMs: number][] = [["gemini-3.8-flash", 20000], ["gemini-3.6-flash", 20000], ["gemini-3.5-flash-lite", 15000]];
 const TYPES = ["Road", "MTB", "Gravel", "E-bike", "Urban", "Other"];
 
 const BIKE_SCHEMA = {
   type: "object",
   properties: {
     brand: { type: "string", description: "Bike brand as written on the frame, or empty if unknown" },
-    model: { type: "string", description: "Model name (and version/year if visible), or empty if unknown" },
+    model: { type: "string", description: "Complete model name without the brand: family + version + frame level or number, as the maker sells it. Empty if unknown" },
+    options: { type: "array", items: { type: "string" }, description: "Up to 3 other complete model names (without the brand) this bike could be, most likely first. Empty when the version is certain" },
     type: { type: "string", enum: TYPES },
     confidence: { type: "string", enum: ["high", "medium", "low"] },
     notes: { type: "string", description: "One short line in Spanish: what you saw (groupset, colour, decals) and any doubt" },
   },
-  required: ["brand", "model", "type", "confidence", "notes"],
+  required: ["brand", "model", "options", "type", "confidence", "notes"],
   additionalProperties: false,
 };
 
-const BIKE_PROMPT = `These photos are from a mobile bicycle service in Abu Dhabi. Identify the bicycle being serviced.
+const BIKE_PROMPT = `These photos are from a mobile bicycle service in Abu Dhabi. Identify the bicycle being serviced. Some images may be close-up crops of the same photo.
 Read brand and model from frame decals, logos and tube shapes. The brand is the frame maker. Never use a component brand (Shimano, SRAM, Campagnolo, Fox, RockShox, Zipp, Vittoria, Continental...) as the bike brand.
 If the photos only show parts (cassette, chain, wheel) and no readable frame, leave brand and model empty and set confidence low.
-Do not guess a model you cannot support from what is visible: leave it empty and set confidence low.
+First settle the brand: from the frame lettering, even if it is partly hidden or tone on tone. If it is not readable, use the frame design and the house-brand parts (OQUO: Orbea, Bontrager: Trek, Roval: Specialized, Cadex: Giant, Syncros: Scott). Then the model must be one that this brand sells.
+The mechanic needs the complete model, not only the family name: include the version, frame level or number that tells it apart from its siblings.
+1. Read the small lettering on the top tube, seat tube, chainstays, seatstays, fork and near the bottom bracket: that is where the version is printed.
+2. If it is not readable, compare what you see with the versions that maker sold: frame and seat post shape, cockpit, cable routing, rim or disc brakes, colour scheme, groupset and wheels.
+3. When one version is clearly the most likely, put its complete name in model (confidence "high" only if you read it on the frame, otherwise "medium") and the other possible versions in options.
+4. When you cannot tell the versions apart, put only the part you are sure of in model and the possible complete names in options.
+Only use model names that the maker really sold. If you do not recognise even the family, leave model empty and set confidence low.
+In notes say whether the version is printed on the frame or deduced. Never say that you read something you cannot actually see.
 Type must be one of: ${TYPES.join(", ")}.`;
 
 const CAPTION_SYSTEM = `You write Instagram captions for Bicifull Care, a mobile bicycle service in Abu Dhabi (UAE). Write in English.
@@ -59,8 +68,8 @@ async function geminiBike(key: string, imgs: Img[]) {
       { text: BIKE_PROMPT },
     ] }],
     generationConfig: {
-      maxOutputTokens: 4000,
-      thinkingConfig: { thinkingLevel: "LOW" },
+      maxOutputTokens: 8000,
+      thinkingConfig: { thinkingLevel: "MEDIUM" },
       responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: BIKE_SCHEMA } },
     },
   });
@@ -86,7 +95,7 @@ async function geminiBike(key: string, imgs: Img[]) {
     }
     const c = r.candidates?.[0];
     const text = (c?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
-    try { return JSON.parse(text); }
+    try { return { ...JSON.parse(text), backup: model.endsWith("-lite") }; }
     catch (_) {
       console.error("gemini", model, "no JSON", c?.finishReason, r.promptFeedback?.blockReason);
       last = new AiError("La IA no pudo analizar estas fotos", 422);

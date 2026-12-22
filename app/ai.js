@@ -15,6 +15,23 @@ async function toB64(m, max){
     return { media_type: 'image/jpeg', data: c.toDataURL('image/jpeg', .85).split(',')[1] };
   } finally { URL.revokeObjectURL(u); }
 }
+/* The saved photo is compressed to 1600 px and the version of the bike is tiny print, so while the form
+   is open the original file is remembered and close-ups are cut from it. Never saved or uploaded. */
+const ORIGINAL = new WeakMap();
+async function closeUps(m){
+  const file = ORIGINAL.get(m), u = URL.createObjectURL(file || await Cloud.blobFor(m));
+  try {
+    const img = await loadImage(u), W = img.width, H = img.height, tall = H > W;
+    // left and right part of the bike, overlapping; in a vertical photo the top is background
+    const w = W * .58, h = tall ? H * .7 : H, y = H - h;
+    return [0, W - w].map(x => {
+      const s = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+      return { media_type: 'image/jpeg', data: c.toDataURL('image/jpeg', .85).split(',')[1] };
+    });
+  } finally { URL.revokeObjectURL(u); }
+}
 function photosOf(media, n){
   const out = [];
   PREF.forEach(k => (media?.[k] || []).forEach(m => { if(m && typeof m === 'object' && !isVideo(m) && out.length < n) out.push(m); }));
@@ -32,9 +49,10 @@ async function detectBike(media, quiet){
     if(!window.Cloud || !Cloud.session) throw new Error('Conecta la nube para que la IA identifique la bici.');
     if(!navigator.onLine) throw new Error('Sin conexión. Cuando vuelva, toca "Detectar con IA".');
   } else if(!ready('Conecta la nube para usar la IA.')) return null;
-  const ph = photosOf(media, 3);
+  const ph = photosOf(media, 2);
   if(!ph.length) throw new Error('Primero añade una foto de la bici.');
-  const images = []; for(const m of ph) images.push(await toB64(m, 1600));   // full saved size: the model name is often small print
+  const images = [await toB64(ph[0], 1600), ...await closeUps(ph[0])];
+  if(ph[1]) images.push(await toB64(ph[1], 1600));
   return await Cloud.invoke('ai-assist', { mode: 'bike', images });
 }
 
@@ -68,5 +86,5 @@ function caption(id){
   if(!j.igCaption) gen();
 }
 
-window.AI = { detectBike, caption, write: writeCaption };
+window.AI = { detectBike, keepOriginal: (m, file) => ORIGINAL.set(m, file), caption, write: writeCaption };
 })();

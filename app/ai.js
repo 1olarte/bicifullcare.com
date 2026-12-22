@@ -1,4 +1,5 @@
-/* Bicifull Care private app: AI helpers (Claude, through the Supabase function "ai-assist").
+/* Bicifull Care private app: AI helpers, through the Supabase function "ai-assist"
+   (Gemini identifies the bike, Claude writes the captions).
    - detectBike(media): proposes brand / model / type from the Upload photos.
    - caption(id): writes an English Instagram caption for a service (no client name, phone or address). */
 (function(){
@@ -25,11 +26,15 @@ function ready(msg){
   return true;
 }
 
-async function detectBike(media){
-  if(!ready('Conecta la nube para usar la IA.')) return null;
+/* quiet: automatic run after adding a photo. Never opens the cloud sheet; the reason is thrown as a message. */
+async function detectBike(media, quiet){
+  if(quiet){
+    if(!window.Cloud || !Cloud.session) throw new Error('Conecta la nube para que la IA identifique la bici.');
+    if(!navigator.onLine) throw new Error('Sin conexión. Cuando vuelva, toca "Detectar con IA".');
+  } else if(!ready('Conecta la nube para usar la IA.')) return null;
   const ph = photosOf(media, 3);
-  if(!ph.length) throw new Error('Primero añade una foto de la bici (mejor en "Bici lista").');
-  const images = []; for(const m of ph) images.push(await toB64(m, 1024));
+  if(!ph.length) throw new Error('Primero añade una foto de la bici.');
+  const images = []; for(const m of ph) images.push(await toB64(m, 1600));   // full saved size: the model name is often small print
   return await Cloud.invoke('ai-assist', { mode: 'bike', images });
 }
 

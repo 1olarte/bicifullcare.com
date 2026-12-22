@@ -1,7 +1,8 @@
-// AI helpers for the private app, using the Claude API.
+// AI helpers for the private app.
 //   mode "bike":    1-4 photos (base64 JPEG) -> { brand, model, type, confidence, notes }
-//   mode "caption": service details (+ optional photo and example captions) -> { caption }
-// The API key lives only in the ANTHROPIC_API_KEY secret of this Supabase project.
+//                   Uses Gemini when the GEMINI_API_KEY secret exists, otherwise Claude.
+//   mode "caption": service details (+ optional photo and example captions) -> { caption } (Claude)
+// The keys live only in the GEMINI_API_KEY / ANTHROPIC_API_KEY secrets of this Supabase project.
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -13,6 +14,8 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MODEL = "claude-opus-5-5";
+// Second model: used when the first one is busy or out of free quota.
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const TYPES = ["Road", "MTB", "Gravel", "E-bike", "Urban", "Other"];
 
 const BIKE_SCHEMA = {
@@ -29,7 +32,9 @@ const BIKE_SCHEMA = {
 };
 
 const BIKE_PROMPT = `These photos are from a mobile bicycle service in Abu Dhabi. Identify the bicycle being serviced.
-Read brand and model from frame decals, logos and tube shapes. Do not guess a model you cannot support from what is visible: leave it empty and set confidence low.
+Read brand and model from frame decals, logos and tube shapes. The brand is the frame maker. Never use a component brand (Shimano, SRAM, Campagnolo, Fox, RockShox, Zipp, Vittoria, Continental...) as the bike brand.
+If the photos only show parts (cassette, chain, wheel) and no readable frame, leave brand and model empty and set confidence low.
+Do not guess a model you cannot support from what is visible: leave it empty and set confidence low.
 Type must be one of: ${TYPES.join(", ")}.`;
 
 const CAPTION_SYSTEM = `You write Instagram captions for Bicifull Care, a mobile bicycle service in Abu Dhabi (UAE). Write in English.
@@ -42,10 +47,57 @@ const imgBlocks = (imgs: Img[]) => imgs.slice(0, 4).map((i) => ({
   source: { type: "base64" as const, media_type: (i.media_type || "image/jpeg") as "image/jpeg", data: i.data },
 }));
 
+class AiError extends Error {
+  constructor(message: string, public httpStatus = 500) { super(message); }
+}
+
+// Gemini REST call with JSON output. Returns the parsed object.
+async function geminiBike(key: string, imgs: Img[]) {
+  const body = JSON.stringify({
+    contents: [{ role: "user", parts: [
+      ...imgs.slice(0, 4).map((i) => ({ inlineData: { mimeType: i.media_type || "image/jpeg", data: i.data } })),
+      { text: BIKE_PROMPT },
+    ] }],
+    generationConfig: {
+      maxOutputTokens: 4000,
+      thinkingConfig: { thinkingLevel: "LOW" },
+      responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: BIKE_SCHEMA } },
+    },
+  });
+  let last = new AiError("Gemini no respondió, intenta de nuevo", 503);
+  for (const model of GEMINI_MODELS) {
+    let res: Response;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body,
+        signal: AbortSignal.timeout(40000),
+      });
+    } catch (_) { continue; }   // timeout or network: try the next model
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error("gemini", model, res.status, r?.error?.status, r?.error?.message);
+      const reasons = (r?.error?.details || []).map((d: { reason?: string }) => d.reason);
+      if (res.status === 401 || res.status === 403 || reasons.includes("API_KEY_INVALID")) throw new AiError("La clave de Gemini (GEMINI_API_KEY) no es válida");
+      if (res.status === 429) { last = new AiError("Se alcanzó el límite de Gemini, intenta en un rato", 429); continue; }
+      if (res.status === 404 || res.status >= 500) { last = new AiError("Gemini está ocupado, intenta en un minuto", 503); continue; }
+      throw new AiError(r?.error?.message || "Error de Gemini");
+    }
+    const c = r.candidates?.[0];
+    const text = (c?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
+    try { return JSON.parse(text); }
+    catch (_) {
+      console.error("gemini", model, "no JSON", c?.finishReason, r.promptFeedback?.blockReason);
+      last = new AiError("La IA no pudo analizar estas fotos", 422);
+    }
+  }
+  throw last;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
@@ -53,6 +105,15 @@ Deno.serve(async (req) => {
     if (isAdmin !== true) return json({ error: "No autorizado" }, 403);
 
     const body = await req.json();
+    const geminiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
+    if (body.mode === "bike" && geminiKey) {
+      const imgs: Img[] = Array.isArray(body.images) ? body.images : [];
+      if (!imgs.length) return json({ error: "Faltan fotos" }, 400);
+      return json(await geminiBike(geminiKey, imgs));
+    }
+    if (!Deno.env.get("ANTHROPIC_API_KEY")) {
+      return json({ error: body.mode === "bike" ? "Falta el secreto GEMINI_API_KEY en Supabase" : "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
+    }
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY
     // Server-side fallbacks: if the model declines, the API retries on its default fallback model.
     const base = { model: MODEL, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } as const;
@@ -99,6 +160,7 @@ Deno.serve(async (req) => {
 
     return json({ error: "Modo no válido" }, 400);
   } catch (e) {
+    if (e instanceof AiError) return json({ error: e.message }, e.httpStatus);
     const status = (e as { status?: number }).status;
     if (status === 401) return json({ error: "La clave de Claude (ANTHROPIC_API_KEY) no es válida" }, 500);
     if (status === 429) return json({ error: "Demasiadas solicitudes a la IA, intenta en un minuto" }, 429);

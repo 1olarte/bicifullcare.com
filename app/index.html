@@ -823,7 +823,8 @@ RENDER.upload = () => {
       <div class="f"><label>Tipo</label><select id="u-type">${['Road','MTB','Gravel','E-bike','Urban','Other'].map(t => `<option ${j?.bikeType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     </div>
     <div class="f"><label>Modelo</label><input id="u-model" autocomplete="off" value="${val(j?.model)}"></div>
-    <div class="aibox"><button class="btn sm ghost" type="button" id="u-ai">✨ Detectar con IA</button><span class="meta" id="u-ai-msg">Usa la foto de "Bici lista" (sección 4) para proponer marca, modelo y tipo.</span></div>
+    <div class="aibox"><button class="btn sm ghost" type="button" id="u-ai">✨ Detectar con IA</button><label class="btn sm ghost" for="u-bikephoto">📷 Foto de la bici</label><input type="file" accept="image/*" id="u-bikephoto" data-slot="other" hidden></div>
+    <div class="meta" id="u-ai-msg" style="margin:-4px 0 12px">Al subir una foto de la bici, la IA propone marca, modelo y tipo. La foto queda en "Otro".</div>
   </div>
 
   <div class="sec">3 · Servicio</div>
@@ -915,6 +916,7 @@ AFTER.upload = () => {
   });
 
   /* ---- bicis del cliente ---- */
+  let autoDetect = () => {};   // set in "identificar la bici por foto"
   function drawBikes(){
     const c = F.clientKey ? clients.find(x => x.key === F.clientKey) : null;
     const box = $('u-bikes');
@@ -924,7 +926,7 @@ AFTER.upload = () => {
     if(F.bikeKey !== 'new'){ const b = c.bikes.get(F.bikeKey), last = b.jobs[0]; $('u-brand').value = last.brand || ''; $('u-model').value = last.model || ''; $('u-type').value = last.bikeType || 'Road'; $('u-bikeform').hidden = true; }
     else { $('u-brand').value = ''; $('u-model').value = ''; $('u-bikeform').hidden = false; }
   }
-  $('u-bikes').addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if(!b) return; F.bikeKey = b.dataset.b; drawBikes(); });
+  $('u-bikes').addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if(!b) return; F.bikeKey = b.dataset.b; drawBikes(); if(F.bikeKey === 'new') autoDetect(); });
 
   /* ---- servicio, precio, checklist, próxima fecha ---- */
   const drawChecklist = (checked) => {
@@ -954,18 +956,45 @@ AFTER.upload = () => {
     $('m-' + k).innerHTML = F.media[k].map((m, i) => `<div class="th">${isVideo(m) ? `<video src="${esc(mediaSrc(m))}" muted playsinline preload="metadata"></video><span class="vbadge">VIDEO</span>` : `<img src="${esc(mediaSrc(m))}" alt="">`}<button class="x" type="button" data-rm="${k}:${i}">×</button></div>`).join('');
   };
   MEDIA.forEach(([k]) => drawSlot(k));
-  $('u-ai').addEventListener('click', async () => {
-    const b = $('u-ai'), msg = $('u-ai-msg'); b.disabled = true; b.textContent = 'Analizando…';
+  /* ---- identificar la bici por foto ----
+     Runs by itself when a photo is added, whatever the service. The automatic run never replaces
+     something typed by hand; the button does. */
+  const form = F, FILL = { brand: 'u-brand', model: 'u-model', type: 'u-type' };
+  const auto = { brand: '', model: '', type: '' };   // values the AI wrote
+  let aiRun = 0, typeTouched = !!j;
+  $('u-type').addEventListener('change', () => { typeTouched = true; });
+  const isFree = (k) => k === 'type' ? !typeTouched : (!v(FILL[k]) || v(FILL[k]) === auto[k]);
+  const detect = async (quiet) => {
+    const run = ++aiRun, b = $('u-ai'), msg = $('u-ai-msg');
+    const stale = () => F !== form || run !== aiRun || !b.isConnected;   // left the form, or a newer photo is being analysed
+    b.disabled = true; b.textContent = 'Analizando…'; msg.textContent = 'Identificando marca y modelo…';
     try {
-      const r = await AI.detectBike(F.media); if(!r) return;
-      if(r.brand) $('u-brand').value = r.brand;
-      if(r.model) $('u-model').value = r.model;
-      if(r.type && [...$('u-type').options].some(o => o.value === r.type)) $('u-type').value = r.type;
+      const r = await AI.detectBike(F.media, quiet);
+      if(stale() || F.bikeKey !== 'new') return;
+      if(!r){ msg.textContent = ''; return; }
+      const name = [r.brand, r.model].filter(Boolean).join(' ');
+      let kept = false;
+      // a different brand typed by hand: do not mix it with the detected model
+      if(quiet && r.brand && !isFree('brand') && v(FILL.brand).toLowerCase() !== r.brand.toLowerCase()){ kept = true; r.model = r.type = ''; }
+      ['brand', 'model', 'type'].forEach(k => {
+        const x = String(r[k] || '').trim(); if(!x) return;
+        if(k === 'type' && ![...$('u-type').options].some(o => o.value === x)) return;
+        if(quiet && !isFree(k)){ if(k !== 'type' && v(FILL[k]).toLowerCase() !== x.toLowerCase()) kept = true; return; }
+        $(FILL[k]).value = x; auto[k] = x;
+      });
       const conf = { high: 'segura', medium: 'bastante segura', low: 'poco segura' }[r.confidence] || '';
-      msg.textContent = `${r.brand || r.model ? 'Propuesta' : 'No se pudo leer la marca'}${conf ? ` (IA ${conf})` : ''}. ${r.notes || ''} Revisa y corrige si hace falta.`;
-    } catch(e){ msg.textContent = e.message || 'Error de la IA'; }
-    finally { b.disabled = false; b.textContent = '✨ Detectar con IA'; }
-  });
+      msg.textContent = `${name ? `Detectada: ${name}` : 'No se pudo leer la marca'}${conf ? ` (IA ${conf})` : ''}. ${r.notes || ''} ${kept ? 'Dejé lo que escribiste; toca "Detectar con IA" para usar la propuesta.' : name ? 'Revisa y corrige si hace falta.' : 'Prueba con una foto de lado donde se vea el cuadro.'}`;
+      if(quiet && name && !kept) toast(`Bici detectada: ${name}`);
+    } catch(e){ if(!stale()) msg.textContent = e.message || 'Error de la IA'; }
+    finally { if(run === aiRun && b.isConnected){ b.disabled = false; b.textContent = '✨ Detectar con IA'; } }
+  };
+  $('u-ai').addEventListener('click', () => detect(false));
+  // Close-ups of the cassette do not show the frame, so they do not start the analysis.
+  const SHOWS_BIKE = ['ready', 'teardown', 'other'];
+  autoDetect = () => {
+    if(F.bikeKey !== 'new' || !(isFree('brand') || isFree('model'))) return;
+    if(SHOWS_BIKE.some(k => F.media[k].some(m => !isVideo(m)))) detect(true);
+  };
   document.querySelectorAll('input[data-slot]').forEach(inp => inp.addEventListener('change', async (e) => {
     const k = inp.dataset.slot, files = [...e.target.files]; e.target.value = '';
     for(const f of files){
@@ -980,6 +1009,7 @@ AFTER.upload = () => {
       } catch(err){ toast(err.message); }
     }
     drawSlot(k);
+    if(SHOWS_BIKE.includes(k) && files.some(f => !f.type.startsWith('video/'))) autoDetect();
   }));
   document.querySelector('#main .view').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if(!b) return; const [k, i] = b.dataset.rm.split(':'); F.media[k].splice(+i, 1); drawSlot(k); });
 

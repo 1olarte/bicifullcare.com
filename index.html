@@ -1277,7 +1277,7 @@ body.svc-lock{overflow:hidden;}
   /* kind:'booked' = fully booked; kind:'closed' = year-end break (notice shows `notice` days before). */
   const BOOKED_RANGES = [
     { from: '2026-12-15', to: '2026-12-18', kind: 'booked' },
-    { from: '2026-12-24', to: '2027-01-03', kind: 'closed', notice: 14 }
+    { from: '2026-12-23', to: '2027-01-03', kind: 'closed', notice: 14 }
   ];
   function localISO(d){ const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
   function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
@@ -1302,8 +1302,8 @@ body.svc-lock{overflow:hidden;}
         const open = addDaysISO(r.to, 1);
         let txt;
         if(r.kind === 'closed' && cur) txt = L === 'ar'
-          ? `نحن في إجازة نهاية العام (${fmt(r.from)} إلى ${fmt(r.to)}). نعود ${fmtW(open)}. راسلنا لحجز موعدك.`
-          : `We're on our year-end break (${fmt(r.from)} to ${fmt(r.to)}). Back ${fmtW(open)}. Message us to reserve your slot.`;
+          ? `نحن في إجازة نهاية العام (${fmt(r.from)} إلى ${fmt(r.to)}). نعود ${fmtW(open)}. كل عام وأنتم بخير! راسلنا لحجز موعدك.`
+          : `We're on our year-end break (${fmt(r.from)} to ${fmt(r.to)}). Back ${fmtW(open)}. Happy New Year! Message us to reserve your slot.`;
         else if(r.kind === 'closed') txt = L === 'ar'
           ? `آخر يوم خدمة هذا العام: ${fmtW(addDaysISO(r.from, -1))}. نعود ${fmtW(open)}. راسلنا لتحجز قبل الإجازة.`
           : `Last service day of the year: ${fmtW(addDaysISO(r.from, -1))}. We're back ${fmtW(open)}. Message us to book before the break.`;
